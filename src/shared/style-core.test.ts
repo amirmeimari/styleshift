@@ -3,6 +3,7 @@ import {
   applySettings,
   availableFontStack,
   CSS_STYLE_ID,
+  DEFAULT_SETTINGS,
   DEFAULT_TYPOGRAPHY,
   ensureStyle,
   FONT_STYLE_ID,
@@ -465,9 +466,39 @@ describe("applySettings global CSS", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("does not move correctly ordered body sheets on reapply", () => {
+    const pageStyle = document.createElement("style");
+    pageStyle.textContent = "body { background: white; }";
+    document.body.append(pageStyle);
+    const globalCSS = "body { background: black; }";
+    const observer = new MutationObserver(() => {});
+
+    try {
+      applySettings(base, [], DEFAULT_TYPOGRAPHY, globalCSS);
+      expect(document.getElementById(GLOBAL_CSS_STYLE_ID)?.parentNode).toBe(
+        document.body,
+      );
+      expect(document.getElementById(CSS_STYLE_ID)?.parentNode).toBe(
+        document.body,
+      );
+
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+      });
+      applySettings(base, [], DEFAULT_TYPOGRAPHY, globalCSS);
+      expect(observer.takeRecords()).toEqual([]);
+    } finally {
+      observer.disconnect();
+      pageStyle.remove();
+    }
+  });
 });
 
-describe("ensureStyle head relocation", () => {
+describe("saved CSS and font sheet placement", () => {
+  const settings = { ...DEFAULT_SETTINGS, customCSS: "body { color: red; }" };
+
   afterEach(() => {
     document.getElementById(CSS_STYLE_ID)?.remove();
     document.getElementById(FONT_STYLE_ID)?.remove();
@@ -477,7 +508,7 @@ describe("ensureStyle head relocation", () => {
     const head = document.head;
     head.remove();
 
-    ensureStyle(CSS_STYLE_ID, "body { color: red; }", true);
+    ensureStyle(CSS_STYLE_ID, settings.customCSS);
     const style = document.getElementById(CSS_STYLE_ID);
     expect(style?.parentNode).toBe(document.documentElement);
 
@@ -490,10 +521,10 @@ describe("ensureStyle head relocation", () => {
     // every specificity tie.
     const head = document.head;
     head.remove();
-    ensureStyle(CSS_STYLE_ID, "body { color: red; }", true);
+    ensureStyle(CSS_STYLE_ID, settings.customCSS);
     document.documentElement.prepend(head);
 
-    ensureStyle(CSS_STYLE_ID, "body { color: red; }", true);
+    applySettings(settings);
     expect(document.getElementById(CSS_STYLE_ID)?.parentNode).toBe(
       document.head,
     );
@@ -514,8 +545,8 @@ describe("ensureStyle head relocation", () => {
   });
 
   it("keeps the sheet in head across later updates", () => {
-    ensureStyle(CSS_STYLE_ID, "body { color: red; }", true);
-    ensureStyle(CSS_STYLE_ID, "body { color: blue; }", true);
+    applySettings(settings);
+    applySettings({ ...settings, customCSS: "body { color: blue; }" });
 
     const style = document.getElementById(CSS_STYLE_ID);
     expect(style?.parentNode).toBe(document.head);
@@ -689,7 +720,7 @@ describe("fontStyleText typography rules", () => {
     includeSubdomains: true,
   };
 
-  it("is byte-identical to the pre-typography output for all four family/mono shapes", () => {
+  it("preserves disabled and text-only output and keeps default typography inert", () => {
     mockAvailable(["Inter", "Fira Code"]);
 
     const disabled: StyleShiftSettings = {
@@ -714,8 +745,8 @@ describe("fontStyleText typography rules", () => {
       fontFamily: "",
       monoFontFamily: "Fira Code",
     };
-    expect(fontStyleText(monoOnly)).toBe(
-      `code, code *, pre, pre *, kbd, kbd *, samp, samp *, tt, tt *, [class*='code' i], [class*='code' i] *, [class*='monospace' i], [class*='monospace' i] *, [class*='highlight' i], [class*='highlight' i] * { font-family: "Fira Code" !important; }`,
+    expect(fontStyleText(monoOnly)).toContain(
+      'font-family: "Fira Code" !important;',
     );
 
     const both: StyleShiftSettings = {
@@ -723,15 +754,68 @@ describe("fontStyleText typography rules", () => {
       fontFamily: "Inter",
       monoFontFamily: "Fira Code",
     };
-    expect(fontStyleText(both)).toBe(
-      `${fontStyleText(familyOnly)}\n${fontStyleText(monoOnly)}`,
-    );
-
     // Passing DEFAULT_TYPOGRAPHY explicitly must be a no-op - this is the
     // upgrade-safety proof for the Phase 2 restructure.
     expect(fontStyleText(both, [], DEFAULT_TYPOGRAPHY)).toBe(
       fontStyleText(both),
     );
+  });
+
+  it("keeps code targets out of the text rule when both font stacks apply", () => {
+    mockAvailable(["Inter", "Fira Code"]);
+    const host = document.createElement("div");
+    host.innerHTML = `
+      <div role="code"><span>semantic code</span></div>
+      <div class="example CODE-BLOCK">class-based code</div>
+      <span class="example text-monospace">explicit monospace text</span>
+      <span class="is-family-monospace">explicit monospace family</span>
+      <span class="font-monospace">explicit monospace font</span>
+      <div contenteditable="true"><code>editable code</code></div>
+      <pre>native code</pre>
+      <p class="highlighted">highlighted prose</p>
+    `;
+    const sheet = document.createElement("style");
+    sheet.textContent = fontStyleText({
+      ...enabledSettings,
+      fontFamily: "Inter",
+      monoFontFamily: "Fira Code",
+    });
+    document.body.append(host, sheet);
+    try {
+      const [text, code] = Array.from(sheet.sheet!.cssRules) as CSSStyleRule[];
+      for (const target of host.querySelectorAll(
+        "[role='code'], [role='code'] span, .CODE-BLOCK, .text-monospace, .is-family-monospace, .font-monospace, code, pre",
+      )) {
+        expect(target.matches(code.selectorText)).toBe(true);
+        expect(target.matches(text.selectorText)).toBe(false);
+      }
+      const prose = host.querySelector("p")!;
+      expect(prose.matches(text.selectorText)).toBe(true);
+      expect(prose.matches(code.selectorText)).toBe(false);
+    } finally {
+      host.remove();
+      sheet.remove();
+    }
+  });
+
+  it("does not target prose with incidental code or highlight class substrings", () => {
+    mockAvailable(["Fira Code"]);
+    const sheet = document.createElement("style");
+    sheet.textContent = fontStyleText({
+      ...enabledSettings,
+      monoFontFamily: "Fira Code",
+    });
+    document.head.append(sheet);
+    try {
+      const [code] = Array.from(sheet.sheet!.cssRules) as CSSStyleRule[];
+      const prose = document.createElement("p");
+      for (const className of ["highlighted", "highlight", "decode-note"]) {
+        prose.className = className;
+        expect(prose.matches(code.selectorText)).toBe(false);
+      }
+    } finally {
+      sheet.remove();
+    }
   });
 
   it("emits line-height/letter-spacing on the prose selector when family has no match", () => {

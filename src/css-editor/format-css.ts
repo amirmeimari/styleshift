@@ -1,6 +1,7 @@
 // Lightweight CSS pretty-printer used by the editor. Splits declarations and
 // blocks onto their own lines and re-indents by brace depth, while leaving the
-// contents of strings, comments, and parentheses untouched.
+// contents of strings, comments, and parentheses untouched. Preserve spacing
+// around inline comments so a compound selector stays compound.
 export function formatCSS(css: string): string {
   let normalized = "";
   let quote: string | null = null;
@@ -19,7 +20,6 @@ export function formatCSS(css: string): string {
         normalized += next;
         index += 1;
         inComment = false;
-        normalized += "\n";
       }
 
       continue;

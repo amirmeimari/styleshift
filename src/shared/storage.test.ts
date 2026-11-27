@@ -8,6 +8,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearHostSettings,
+  patchHostSettings,
   readGlobalFontStack,
   readGlobalCSS,
   readGlobalFontStackEntry,
@@ -180,6 +181,29 @@ describe("readHostSettings (unchanged signature/behavior for the pre-existing ca
 });
 
 describe("updateHostSettings / clearHostSettings round-trip", () => {
+  it("recovers an old dotted rule on canonical writes and clears both keys on reset", async () => {
+    store["localhost."] = {
+      ...DEFAULT_SETTINGS,
+      fontEnabled: true,
+      customCSS: "body { color: red; }",
+    };
+
+    expect((await resolveHostSettings("localhost")).sourceHost).toBe(
+      "localhost",
+    );
+    await patchHostSettings("localhost.", { fontEnabled: false });
+    expect(store.localhost).toMatchObject({
+      fontEnabled: false,
+      customCSS: "body { color: red; }",
+    });
+    expect((await readHostSettings("localhost.")).fontEnabled).toBe(false);
+
+    await clearHostSettings("localhost.");
+    expect(store.localhost).toBeUndefined();
+    expect(store["localhost."]).toBeUndefined();
+    expect((await resolveHostSettings("localhost")).sourceHost).toBeNull();
+  });
+
   it("clearing an own record falls back to inheritance again", async () => {
     await updateHostSettings("github.com", {
       ...DEFAULT_SETTINGS,

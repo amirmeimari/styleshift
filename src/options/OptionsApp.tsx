@@ -7,6 +7,7 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import {
@@ -42,32 +43,50 @@ import {
   serializeBackup,
   type StyleShiftBackup,
 } from "@/shared/backup";
-import { applyBackup, collectBackup } from "@/shared/backup-storage";
+import {
+  applyBackup,
+  collectBackup,
+  planBackupRestore,
+  readBackupRestoreState,
+  type BackupChanges,
+  type BackupEffects,
+  type BackupMode,
+} from "@/shared/backup-storage";
 import { BUILTIN_FONTS } from "@/shared/builtin-fonts";
+import {
+  cssDraftHandoffToken,
+  discardCssDraftHandoff,
+  readCssDraftHandoff,
+} from "@/shared/css-draft-handoff";
 import { readCustomFonts } from "@/shared/custom-fonts";
 import { LOCALES, type LocaleCode } from "@/shared/i18n/locales";
 import { useI18n } from "@/shared/i18n/use-i18n";
 import {
-  DEFAULT_SETTINGS,
+  AUTO_ENABLE_ALL_SITES_KEY,
   DEFAULT_TYPOGRAPHY,
   POPULAR_SITE_PRESETS,
   TYPOGRAPHY_RANGES,
   customFontFaces,
+  getHostname,
+  hostSettingsKeyVariants,
+  normalizeRuleHostname,
   type StyleShiftSettings,
+  type StyleShiftStorage,
   type TypographySettings,
 } from "@/shared/style-core";
 import {
   clearHostSettings,
+  patchHostSettings,
   readAutoEnableAllSites,
   readGlobalCSS,
   readGlobalEnabled,
   readHostSettings,
   readTypography,
   resolveHostSettings,
+  resolveStoredHostSettings,
   updateAutoEnableAllSites,
   updateGlobalCSS,
   updateGlobalEnabled,
-  updateHostSettings,
   updateTypography,
 } from "@/shared/storage";
 import { useTheme } from "@/shared/theme-provider";
@@ -108,22 +127,40 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function handoffHostname(value: string): string | null {
+  // The popup takes the browser's HTTP(S) hostname, whose syntax is broader
+  // than the names accepted for manually entered sites and backup keys.
+  if (
+    /[\\/?#@\s]/.test(value) ||
+    (value.includes(":") && !value.endsWith("]"))
+  ) {
+    return null;
+  }
+  const host = getHostname(`https://${value}`);
+  return host && isHostSettingsKey(host) ? host : null;
+}
+
 async function loadSiteRows(): Promise<SiteRow[]> {
   const all = (await chrome.storage.local.get(null)) as Record<string, unknown>;
-  return Object.entries(all)
-    .filter(
-      ([key, value]) =>
-        isHostSettingsKey(key) &&
-        isValidHostSettingsKey(key) &&
-        value &&
-        typeof value === "object",
-    )
-    .map(([host, value]) => ({
+  const hosts = new Set(
+    Object.entries(all)
+      .filter(
+        ([key, value]) =>
+          isHostSettingsKey(key) &&
+          isValidHostSettingsKey(key) &&
+          value &&
+          typeof value === "object",
+      )
+      .map(([host]) => normalizeRuleHostname(host)),
+  );
+  return Array.from(hosts)
+    .map((host) => ({
       host,
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...(value as Partial<StyleShiftSettings>),
-      },
+      settings: resolveStoredHostSettings(
+        host,
+        all as StyleShiftStorage,
+        all[AUTO_ENABLE_ALL_SITES_KEY] === true,
+      ).settings,
     }))
     .sort((a, b) => a.host.localeCompare(b.host));
 }
@@ -155,6 +192,7 @@ export function OptionsApp() {
   const [appVersion, setAppVersion] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [draftHandoffError, setDraftHandoffError] = useState(false);
   const [settingsError, setSettingsError] = useState(false);
 
   const [sites, setSites] = useState<SiteRow[]>([]);
@@ -171,13 +209,39 @@ export function OptionsApp() {
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const importErrorRef = useRef<HTMLParagraphElement | null>(null);
+  const importResultRef = useRef<HTMLHeadingElement | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importPreview, setImportPreview] = useState<{
     backup: StyleShiftBackup;
+    before: Record<string, unknown>;
     warnings: string[];
   } | null>(null);
-  const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
-  const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [importMode, setImportMode] = useState<BackupMode>("merge");
+  const [importReading, setImportReading] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const importInProgress = useRef(false);
+  const [importResult, setImportResult] = useState<{
+    effects: BackupEffects;
+    warnings: string[];
+  } | null>(null);
+  const importEffects = useMemo(
+    () =>
+      importPreview
+        ? planBackupRestore(
+            importPreview.backup,
+            importMode,
+            importPreview.before,
+          ).effects
+        : null,
+    [importMode, importPreview],
+  );
+  useEffect(() => {
+    if (importing || importReading || document.activeElement !== document.body)
+      return;
+    if (importError) importErrorRef.current?.focus();
+    else if (importResult) importResultRef.current?.focus();
+  }, [importError, importReading, importResult, importing]);
 
   const [editingHost, setEditingHost] = useState<string | null>(null);
   const [editingSettings, setEditingSettings] =
@@ -248,23 +312,52 @@ export function OptionsApp() {
   useEffect(() => {
     let mounted = true;
     async function load() {
+      const { pathname, search, hash } = window.location;
+      const token = cssDraftHandoffToken(hash);
+      const requestedHost = new URLSearchParams(search).get("host");
+      const directHost =
+        requestedHost && isValidHostSettingsKey(requestedHost)
+          ? normalizeRuleHostname(requestedHost)
+          : null;
       const [
         storedTypography,
         storedGlobalCSS,
         storedGlobalEnabled,
         storedAutoEnable,
+        transferredDrafts,
       ] = await Promise.all([
         readTypography(),
         readGlobalCSS(),
         readGlobalEnabled(),
         readAutoEnableAllSites(),
+        token === null ? null : readCssDraftHandoff(token),
         refreshSitesAndPresets(),
         reloadCustomFonts(),
       ]);
+      // A site draft always belongs to the popup's original hostname, even
+      // when the popup was on All sites and the initial view is Global CSS.
+      const transferredSite = transferredDrafts?.site;
+      const transferredHost = transferredSite
+        ? handoffHostname(transferredSite.host)
+        : null;
+      const acceptedSite =
+        transferredHost !== null &&
+        (requestedHost === null ||
+          handoffHostname(requestedHost) === transferredHost);
+      const host = acceptedSite ? transferredHost : directHost;
+      const site = host ? await resolveHostSettings(host) : null;
       if (!mounted) return;
       setTypography(storedTypography);
       setGlobalCSS(storedGlobalCSS);
-      setGlobalCSSDraft(storedGlobalCSS);
+      setGlobalCSSDraft(transferredDrafts?.global ?? storedGlobalCSS);
+      if (host && site) {
+        setEditingHost(host);
+        setEditingSettings(site.settings);
+        setEditingDraft(
+          (acceptedSite ? transferredSite?.css : undefined) ??
+            site.settings.customCSS,
+        );
+      }
       setGlobalEnabled(storedGlobalEnabled);
       setAutoEnableAllSites(storedAutoEnable);
 
@@ -280,6 +373,22 @@ export function OptionsApp() {
         setAppVersion(chrome.runtime.getManifest().version);
       } catch {
         setAppVersion("");
+      }
+      if (!mounted) return;
+      if (token !== null) {
+        setDraftHandoffError(
+          !transferredDrafts || (!!transferredSite && !acceptedSite),
+        );
+        // Keep a valid site handoff available to its intended route when the
+        // requested hostname does not match.
+        if (transferredDrafts && (!transferredHost || acceptedSite)) {
+          void discardCssDraftHandoff(token).catch(() => {});
+        }
+        window.history.replaceState(
+          window.history.state,
+          "",
+          pathname + search,
+        );
       }
     }
     load()
@@ -323,20 +432,9 @@ export function OptionsApp() {
     setCopyStatus(null);
     setExportError(null);
     setImportError(null);
-    setImportSuccess(null);
+    setImportResult(null);
     await setLocale(next);
   }
-
-  useEffect(() => {
-    const host = new URLSearchParams(window.location.search).get("host");
-    if (host && isValidHostSettingsKey(host)) {
-      openEditor(host).catch((error) =>
-        console.error("Error opening site editor:", error),
-      );
-    }
-    // Only consume the direct route once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   function navigate(view: OptionsView) {
     if (view === activeView) return;
@@ -397,15 +495,7 @@ export function OptionsApp() {
     setSiteActionError(null);
     setSiteActionStatus(null);
     try {
-      const resolved = await resolveHostSettings(host);
-      const base =
-        resolved.sourceHost === host
-          ? resolved.settings
-          : {
-              ...DEFAULT_SETTINGS,
-              fontEnabled: resolved.settings.fontEnabled,
-            };
-      await updateHostSettings(host, { ...base, ...patch });
+      await patchHostSettings(host, patch);
       await refreshSitesAndPresets();
       setSiteActionStatus(t("options.siteUpdated", { host }));
     } catch (error) {
@@ -423,15 +513,7 @@ export function OptionsApp() {
       return;
     }
     try {
-      const resolved = await resolveHostSettings(host);
-      const base =
-        resolved.sourceHost === host
-          ? resolved.settings
-          : {
-              ...DEFAULT_SETTINGS,
-              fontEnabled: resolved.settings.fontEnabled,
-            };
-      await updateHostSettings(host, { ...base, fontEnabled: true });
+      await patchHostSettings(host, { fontEnabled: true });
       setNewSite("");
       setSiteSearch("");
       await refreshSitesAndPresets();
@@ -462,7 +544,9 @@ export function OptionsApp() {
     }
     setSiteActionError(null);
     try {
-      await chrome.storage.local.remove(sites.map((site) => site.host));
+      await chrome.storage.local.remove(
+        sites.flatMap((site) => hostSettingsKeyVariants(site.host)),
+      );
       await refreshSitesAndPresets();
       closeEditor(true);
     } catch {
@@ -470,7 +554,8 @@ export function OptionsApp() {
     }
   }
 
-  async function openEditor(host: string, discardConfirmed = false) {
+  async function openEditor(hostname: string, discardConfirmed = false) {
+    const host = normalizeRuleHostname(hostname);
     if (
       !discardConfirmed &&
       editingHost &&
@@ -484,20 +569,10 @@ export function OptionsApp() {
       const resolved = await resolveHostSettings(host);
       if (generation !== editorGeneration.current) return;
       setEditingHost(host);
-      setEditingSettings(
-        resolved.sourceHost === host
-          ? resolved.settings
-          : {
-              ...DEFAULT_SETTINGS,
-              fontEnabled: resolved.settings.fontEnabled,
-              customCSS: resolved.settings.customCSS,
-              cssEnabled: resolved.settings.cssEnabled,
-            },
-      );
+      setEditingSettings(resolved.settings);
       setEditingDraft(resolved.settings.customCSS);
       setEditingSaved(null);
       setEditingError(false);
-      setActiveView("sites");
     } catch {
       setSiteActionError(t("options.siteUpdateError", { host }));
     }
@@ -542,18 +617,7 @@ export function OptionsApp() {
   async function writeEditingCSS(host: string, value: string) {
     // The editor can stay open while site switches, another extension page,
     // or an import changes the record. Only CSS belongs to this save.
-    const resolved = await resolveHostSettings(host);
-    const base =
-      resolved.sourceHost === host
-        ? resolved.settings
-        : {
-            ...DEFAULT_SETTINGS,
-            fontEnabled: resolved.settings.fontEnabled,
-            cssEnabled: resolved.settings.cssEnabled,
-          };
-    const next = { ...base, customCSS: value };
-    await updateHostSettings(host, next);
-    return next;
+    return (await patchHostSettings(host, { customCSS: value })).settings;
   }
 
   async function handleSaveGlobalCSS() {
@@ -637,46 +701,88 @@ export function OptionsApp() {
   async function handleFileChosen(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
-    setImportSuccess(null);
-    let text: string;
-    try {
-      text = await file.text();
-    } catch {
-      setImportPreview(null);
-      setImportError(t("options.importReadError"));
-      return;
-    }
-    const result = parseBackup(text, locale);
-    if (!result.ok) {
-      setImportPreview(null);
-      setImportError(
-        t(
-          result.error === "invalid-json"
-            ? "options.importErrorInvalidJson"
-            : result.error === "unsupported-version"
-              ? "options.importErrorUnsupportedVersion"
-              : "options.importErrorNotABackup",
-        ),
-      );
-      return;
-    }
+    if (!file || importInProgress.current) return;
+    setImportResult(null);
+    setImportPreview(null);
     setImportError(null);
-    setImportPreview({ backup: result.backup, warnings: result.warnings });
+    setImportReading(true);
+    try {
+      const result = parseBackup(await file.text(), locale);
+      if (!result.ok) {
+        setImportError(
+          t(
+            result.error === "invalid-json"
+              ? "options.importErrorInvalidJson"
+              : result.error === "unsupported-version"
+                ? "options.importErrorUnsupportedVersion"
+                : "options.importErrorNotABackup",
+          ),
+        );
+        return;
+      }
+      let before: Record<string, unknown>;
+      try {
+        before = await readBackupRestoreState();
+      } catch {
+        setImportError(t("settings.loadError"));
+        return;
+      }
+      setImportMode("merge");
+      setImportPreview({
+        backup: result.backup,
+        before,
+        warnings: result.warnings,
+      });
+    } catch {
+      setImportError(t("options.importReadError"));
+    } finally {
+      setImportReading(false);
+    }
   }
 
-  async function handleConfirmImport() {
-    if (!importPreview) return;
+  async function handleConfirmImport(event: MouseEvent<HTMLButtonElement>) {
+    // The preview can refresh between the two clicks of a double-click.
+    if (event.detail > 1) return;
+    if (
+      !importPreview ||
+      !importEffects ||
+      importInProgress.current ||
+      editingSaving ||
+      globalCssSaving
+    )
+      return;
     const hasDrafts =
       globalCSSDraft !== globalCSS ||
       (editingSettings && editingDraft !== editingSettings.customCSS);
     if (hasDrafts && !window.confirm(t("options.importDiscardDrafts"))) return;
+    const generation = editorGeneration.current;
+    importInProgress.current = true;
+    setImporting(true);
+    setImportError(null);
+    let applied = false;
     try {
-      const report = await applyBackup(importPreview.backup, importMode);
-      setImportPreview(null);
-      setImportSuccess(
-        t("options.importSuccess", { sites: report.sitesWritten }),
+      const before = await readBackupRestoreState();
+      const { effects: currentEffects } = planBackupRestore(
+        importPreview.backup,
+        importMode,
+        before,
       );
+      if (
+        JSON.stringify(currentEffects.removed) !==
+        JSON.stringify(importEffects.removed)
+      ) {
+        setImportPreview({ ...importPreview, before });
+        setImportError(t("options.importPreviewChanged"));
+        return;
+      }
+      const effects = await applyBackup(
+        importPreview.backup,
+        importMode,
+        before,
+      );
+      applied = true;
+      setImportPreview(null);
+      setImportResult({ effects, warnings: importPreview.warnings });
       const [nextTypography, nextGlobalCSS, nextEnabled, nextAutoEnable] =
         await Promise.all([
           readTypography(),
@@ -691,10 +797,18 @@ export function OptionsApp() {
       setGlobalCSSDraft(nextGlobalCSS);
       setGlobalEnabled(nextEnabled);
       setAutoEnableAllSites(nextAutoEnable);
-      if (editingHost) await openEditor(editingHost, true);
+      if (editingHost && generation === editorGeneration.current) {
+        await openEditor(editingHost, true);
+      }
     } catch (error) {
       console.error("Error importing backup:", error);
-      setImportError(t("options.importErrorApplyFailed"));
+      setImportPreview(null);
+      setImportError(
+        t(applied ? "settings.loadError" : "options.importErrorApplyFailed"),
+      );
+    } finally {
+      importInProgress.current = false;
+      setImporting(false);
     }
   }
 
@@ -831,6 +945,11 @@ export function OptionsApp() {
 
         <div className="min-w-0 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
           <div className="mx-auto max-w-5xl">
+            {draftHandoffError && (
+              <p role="alert" className="mb-4 text-sm text-destructive">
+                {t("editor.fullEditorDraftError")}
+              </p>
+            )}
             {activeView === "sites" && (
               <section aria-labelledby="sites-heading" className="space-y-7">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1298,7 +1417,10 @@ export function OptionsApp() {
                         <Label htmlFor="min-font-size">
                           {t("options.minFontSizeTitle")}
                         </Label>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        <p
+                          id="min-font-size-help"
+                          className="mt-1 text-xs leading-relaxed text-muted-foreground"
+                        >
                           {t("options.minFontSizeHelp")}
                         </p>
                       </div>
@@ -1309,6 +1431,7 @@ export function OptionsApp() {
                     </div>
                     <input
                       id="min-font-size"
+                      aria-describedby="min-font-size-help"
                       type="range"
                       min={TYPOGRAPHY_RANGES.minFontSize.min}
                       max={TYPOGRAPHY_RANGES.minFontSize.max}
@@ -1380,11 +1503,13 @@ export function OptionsApp() {
                         accept=".json,application/json"
                         className="hidden"
                         onChange={handleFileChosen}
+                        disabled={importReading || importing}
                       />
                       <Button
                         type="button"
                         variant="secondary"
                         onClick={() => fileInputRef.current?.click()}
+                        disabled={importReading || importing}
                       >
                         <Upload className="h-4 w-4" />
                         {t("options.chooseFile")}
@@ -1403,41 +1528,49 @@ export function OptionsApp() {
                       </p>
                     )}
                     {importError && (
-                      <p role="alert" className="text-xs text-destructive">
+                      <p
+                        ref={importErrorRef}
+                        tabIndex={-1}
+                        role="alert"
+                        className="text-xs text-destructive"
+                      >
                         {importError}
                       </p>
                     )}
-                    {importSuccess && (
-                      <p
-                        role="status"
-                        className="text-xs text-[var(--fabric-green-thread)]"
-                      >
-                        {importSuccess}
-                      </p>
+                    <div role="status" className="empty:absolute">
+                      {importResult && (
+                        <h3
+                          ref={importResultRef}
+                          tabIndex={-1}
+                          className="text-sm font-semibold"
+                        >
+                          {t("options.importComplete")}
+                        </h3>
+                      )}
+                    </div>
+                    {importResult && (
+                      <div className="space-y-3">
+                        <BackupEffectsSummary
+                          effects={importResult.effects}
+                          complete
+                          t={t}
+                        />
+                        <BackupWarnings
+                          warnings={importResult.warnings}
+                          title={t("options.importSkipped")}
+                        />
+                      </div>
                     )}
 
-                    {importPreview && (
+                    {importPreview && importEffects && (
                       <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3">
-                        <p className="text-sm font-semibold">
-                          {t("options.importPreviewSummary", {
-                            sites: Object.keys(importPreview.backup.sites)
-                              .length,
-                            fonts: importPreview.backup.fonts?.length ?? 0,
-                          })}
-                        </p>
-                        {importPreview.warnings.length > 0 && (
-                          <div>
-                            <p className="text-xs font-semibold text-destructive">
-                              {t("options.importWarnings")}
-                            </p>
-                            <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
-                              {importPreview.warnings.map((warning) => (
-                                <li key={warning}>{warning}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                        <div className="flex flex-wrap gap-4 text-sm">
+                        <fieldset
+                          disabled={importing}
+                          className="flex flex-wrap gap-4 text-sm"
+                        >
+                          <legend className="mb-2 font-semibold">
+                            {t("options.importMode")}
+                          </legend>
                           <Label className="flex items-center gap-2">
                             <input
                               type="radio"
@@ -1456,25 +1589,32 @@ export function OptionsApp() {
                             />
                             {t("options.importModeReplace")}
                           </Label>
-                        </div>
-                        {importMode === "replace" && (
-                          <p className="text-xs text-destructive">
-                            {t("options.importModeReplaceWarning")}
-                          </p>
-                        )}
+                        </fieldset>
+                        <BackupEffectsSummary effects={importEffects} t={t} />
+                        <BackupWarnings
+                          warnings={importPreview.warnings}
+                          title={t("options.importWarnings")}
+                        />
                         <div className="flex gap-2">
                           <Button
                             type="button"
                             size="sm"
                             onClick={handleConfirmImport}
-                            disabled={editingSaving || globalCssSaving}
+                            disabled={
+                              importing || editingSaving || globalCssSaving
+                            }
                           >
-                            {t("options.importConfirm")}
+                            {t(
+                              importing
+                                ? "options.importing"
+                                : "options.importConfirm",
+                            )}
                           </Button>
                           <Button
                             type="button"
                             variant="secondary"
                             size="sm"
+                            disabled={importing}
                             onClick={() => {
                               setImportPreview(null);
                               setImportError(null);
@@ -1571,6 +1711,113 @@ function SettingsGroup({
         {children}
       </div>
     </section>
+  );
+}
+
+const BACKUP_SETTING_LABELS: Record<BackupChanges["settings"][number], string> =
+  {
+    enabled: "settings.enableStyleShift",
+    autoEnableAllSites: "options.newSites",
+    fontStack: "popup.fontFamily",
+    monoFontStack: "popup.codeFont",
+    savedTextFontNames: "options.importSavedTextFonts",
+    savedCodeFontNames: "options.importSavedCodeFonts",
+    typography: "popup.typography",
+    locale: "settings.language",
+    theme: "settings.theme",
+    previewText: "popup.preview",
+  };
+
+function BackupEffectsSummary({
+  effects,
+  complete,
+  t,
+}: {
+  effects: BackupEffects;
+  complete?: boolean;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
+  const groups = [
+    {
+      title: complete ? "options.importApplied" : "options.importWillApply",
+      changes: effects.applied,
+    },
+    {
+      title: complete ? "options.importRemoved" : "options.importWillRemove",
+      changes: effects.removed,
+    },
+  ].filter(({ changes }) =>
+    Object.values(changes).some((items) => items.length > 0),
+  );
+
+  if (!groups.length)
+    return (
+      <p className="text-xs text-muted-foreground">
+        {t("options.importNoChanges")}
+      </p>
+    );
+
+  return groups.map(({ title, changes }) => {
+    const rows = [
+      { label: "options.navSites", items: changes.sites },
+      {
+        label: "options.importStylesheets",
+        items: changes.stylesheets.map(
+          (host) => host ?? t("options.navGlobalCss"),
+        ),
+      },
+      {
+        label: "tabs.settings",
+        items: changes.settings.map((field) => t(BACKUP_SETTING_LABELS[field])),
+      },
+      { label: "fonts.customFonts", items: changes.fonts },
+    ];
+    return (
+      <div key={title}>
+        <h3 className="mb-1 text-sm font-semibold">{t(title)}</h3>
+        <div className="space-y-1 text-xs text-muted-foreground">
+          {rows
+            .filter(({ items }) => items.length > 0)
+            .map(({ label, items }) => (
+              <details key={label}>
+                <summary className="w-fit cursor-pointer rounded-sm py-0.5 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                  {t("options.importItemCount", {
+                    label: t(label),
+                    count: items.length,
+                  })}
+                </summary>
+                <ul className="list-disc space-y-1 break-words ps-5 pt-1">
+                  {items.map((item, index) => (
+                    <li key={`${item}-${index}`}>
+                      <bdi>{item}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+        </div>
+      </div>
+    );
+  });
+}
+
+function BackupWarnings({
+  warnings,
+  title,
+}: {
+  warnings: string[];
+  title: string;
+}) {
+  if (!warnings.length) return null;
+  return (
+    <div>
+      <h3 className="text-xs font-semibold text-destructive">{title}</h3>
+      <ul className="mt-1 list-inside list-disc break-words text-xs text-muted-foreground">
+        {warnings.map((warning, index) => (
+          <li key={index}>{warning}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

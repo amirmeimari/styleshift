@@ -16,14 +16,19 @@ export type StyleShiftSettings = {
   cssEnabled: boolean;
   customCSS: string;
   /**
-   * Whether hosts below this one may inherit these settings when they have no
-   * record of their own. Absent in settings written before this existed,
+   * Whether hosts below this one may inherit these settings. Absent in
+   * settings written before this existed,
    * which read as `true` - the same degrade-gracefully trick as `cssEnabled`.
    */
   includeSubdomains: boolean;
 };
 
-export type StyleShiftStorage = Record<string, StyleShiftSettings>;
+export type StoredHostSettings = StyleShiftSettings & {
+  /** Font-only overrides leave site CSS to the nearest eligible ancestor. */
+  inheritCSS?: true;
+};
+
+export type StyleShiftStorage = Record<string, StoredHostSettings>;
 
 export type CustomFont = {
   id: string;
@@ -275,6 +280,7 @@ export const FONT_STYLE_ID = "styleshift-font";
 export const GLOBAL_CSS_STYLE_ID = "styleshift-global-css";
 export const CSS_STYLE_ID = "styleshift-css";
 export const CUSTOM_FONTS_STYLE_ID = "styleshift-custom-fonts";
+export const STYLESHEET_SELECTOR = "style, link[rel~='stylesheet' i]";
 
 // Shared exclusion tail: icons, code/mono content, and aria-hidden elements
 // are never text-styling targets, whichever base selector they're appended to.
@@ -348,10 +354,28 @@ export const PROSE_WEIGHT_TARGET_SELECTOR = PROSE_ELEMENTS.filter(
   .map((el) => `${el}${TARGET_EXCLUSIONS}`)
   .join(", ");
 
-export const CODE_TARGET_SELECTOR =
-  "code, code *, pre, pre *, kbd, kbd *, samp, samp *, tt, tt *, [class*='code' i], [class*='code' i] *, [class*='monospace' i], [class*='monospace' i] *, [class*='highlight' i], [class*='highlight' i] *";
+const CODE_CONTAINERS = [
+  "code",
+  "pre",
+  "kbd",
+  "samp",
+  "tt",
+  "[role='code' i]",
+  "[class~='code' i]",
+  "[class~='code-block' i]",
+  "[class~='monospace' i]",
+  "[class~='font-monospace' i]",
+  "[class~='text-monospace' i]",
+  "[class~='is-family-monospace' i]",
+];
 
-export const FORM_TEXT_TARGET_SELECTOR = [
+export const CODE_TARGET_SELECTOR = CODE_CONTAINERS.flatMap((selector) => [
+  selector,
+  `${selector} *`,
+]).join(", ");
+
+const FONT_TEXT_TARGETS = [
+  TEXT_TARGET_SELECTOR,
   "input",
   "textarea",
   "select",
@@ -360,7 +384,7 @@ export const FORM_TEXT_TARGET_SELECTOR = [
   "[contenteditable='true'] *",
   "[role='textbox']",
   "[role='textbox'] *",
-].join(", ");
+];
 
 export const EDITABLE_SELECTOR =
   "input, textarea, select, button, [contenteditable='true'], [role='textbox']";
@@ -402,10 +426,20 @@ export function getHostname(url?: string): string {
   }
 
   try {
-    return new URL(url).hostname;
+    return normalizeRuleHostname(new URL(url).hostname);
   } catch {
     return "";
   }
+}
+
+export function normalizeRuleHostname(hostname: string): string {
+  return hostname.replace(/\.+$/, "");
+}
+
+// Older builds could write a DNS name with its final dot still attached.
+// Bracketed IPv6 keys have no dotted variant.
+export function hostSettingsKeyVariants(host: string): string[] {
+  return host.startsWith("[") ? [host] : [host, `${host}.`];
 }
 
 export function getMainDomain(hostname: string): string {
@@ -475,7 +509,7 @@ export function getMainDomain(hostname: string): string {
 // across unrelated sites. Bare hosts (localhost), IPv4 literals, and
 // bracketed IPv6 literals have no hierarchy and resolve to themselves.
 export function hostSettingsCandidates(hostname: string): string[] {
-  const host = hostname.toLowerCase().replace(/\.$/, "");
+  const host = normalizeRuleHostname(hostname.toLowerCase());
 
   if (!host) {
     return [];
@@ -529,7 +563,7 @@ export function isInjectableUrl(url?: string): boolean {
       return false;
     // Chrome protects both Web Store domains (including subdomains) from
     // extension scripting even though they use ordinary HTTPS URLs.
-    const host = parsed.hostname.replace(/\.$/, "");
+    const host = normalizeRuleHostname(parsed.hostname);
     return !["chrome.google.com", "chromewebstore.google.com"].some(
       (domain) => host === domain || host.endsWith(`.${domain}`),
     );
@@ -592,15 +626,20 @@ export function fontStyleText(
   }
 
   const rules: string[] = [];
+  const monoFontFamily = serializeFontStack(availableMonoFonts);
 
   if (settings.fontFamily.trim() && availableFonts.length > 0) {
     const fontFamily = serializeFontStack(availableFonts);
-    rules.push(
-      `${TEXT_TARGET_SELECTOR}, ${FORM_TEXT_TARGET_SELECTOR} { font-family: ${fontFamily} !important; }`,
-    );
+    // Keep code out of the text rule without changing specificity elsewhere.
+    const codeExclusion = monoFontFamily
+      ? `:not(:where(${CODE_TARGET_SELECTOR}))`
+      : "";
+    const textTargets = FONT_TEXT_TARGETS.map(
+      (selector) => selector + codeExclusion,
+    ).join(", ");
+    rules.push(`${textTargets} { font-family: ${fontFamily} !important; }`);
   }
 
-  const monoFontFamily = serializeFontStack(availableMonoFonts);
   if (monoFontFamily) {
     rules.push(
       `${CODE_TARGET_SELECTOR} { font-family: ${monoFontFamily} !important; }`,
@@ -612,14 +651,44 @@ export function fontStyleText(
   return rules.join("\n");
 }
 
-export function ensureStyle(
-  id: string,
-  cssText: string,
-  relocateToHead = false,
-): void {
-  const existing = document.getElementById(id);
+const injectedStylesKey = Symbol.for("styleshift.injectedStyles");
+
+function injectedStyles(): Map<string, HTMLStyleElement> {
+  // The isolated-world document shares this registry across content script
+  // executions. Track the actual nodes because page elements can share IDs.
+  const page = document as Document & {
+    [injectedStylesKey]?: Map<string, HTMLStyleElement>;
+  };
+  return (page[injectedStylesKey] ??= new Map());
+}
+
+export function hasRemovedInjectedStyle(node: Node): boolean {
+  for (const [id, style] of injectedStyles()) {
+    if (!node.contains(style)) continue;
+
+    // Order repair moves saved sheets between stable containers. That move
+    // also produces a removal record, but the sheet is already in place.
+    if (
+      (id === GLOBAL_CSS_STYLE_ID || id === CSS_STYLE_ID) &&
+      (style.parentElement === document.head ||
+        style.parentElement === document.body ||
+        style.parentElement === document.documentElement) &&
+      style.isConnected
+    ) {
+      continue;
+    }
+    return true;
+  }
+
+  return false;
+}
+
+export function ensureStyle(id: string, cssText: string): void {
+  const styles = injectedStyles();
+  const existing = styles.get(id);
 
   if (!cssText.trim()) {
+    styles.delete(id);
     existing?.remove();
     return;
   }
@@ -632,43 +701,72 @@ export function ensureStyle(
   // loading - document.fonts.check() would keep seeing a freshly reset,
   // still-loading font and drop it from the applied stack. Skipping the
   // write when content is unchanged keeps already-loaded fonts loaded.
-  if (existing) {
+  if (existing?.getRootNode() === document) {
     if (existing.textContent !== cssText) {
       existing.textContent = cssText;
-    }
-
-    // The content script runs at document_start, so the first injection can
-    // happen before <head> exists and lands on <html> instead. That is early
-    // enough to prevent a flash of the page's own font, but it also places the
-    // rules *before* the page's stylesheets, where they would lose every
-    // specificity tie they currently win. Once <head> exists, move the element
-    // there so it ends up last, exactly where document_end used to put it.
-    //
-    // Only relocate rule sheets: moving a sheet re-inserts it, which resets
-    // any @font-face loads it declares (see the note above), and the font
-    // sheets do not need the position because their rules are !important.
-    //
-    // Guarded by parentNode !== head so this is a one-time move, not a
-    // per-call DOM mutation: applySettings runs on every reapply (SPA nav,
-    // focus, MutationObserver), and that observer watches for exactly this
-    // kind of style-element move. An unconditional append() here would fire
-    // the observer, which reschedules a reapply, which appends again -
-    // forever. See the ordering fixup in applySettings for the one other
-    // place two of these elements' relative order needs correcting.
-    if (
-      relocateToHead &&
-      document.head &&
-      existing.parentNode !== document.head
-    ) {
-      document.head.append(existing);
     }
     return;
   }
 
+  const parent = document.head || document.documentElement;
+  // A page can remove its root before inserting a replacement. The content
+  // observer will reapply settings when a new root is available.
+  if (!parent) return;
+
+  existing?.remove();
   const style = document.createElement("style");
-  style.id = id;
+  if (!document.getElementById(id)) style.id = id;
   style.textContent = cssText;
-  (document.head || document.documentElement).append(style);
+  parent.append(style);
+  styles.set(id, style);
+}
+
+export function ensureSavedCSSOrder(): void {
+  const styles = injectedStyles();
+  const connectedStyle = (id: string) => {
+    const style = styles.get(id);
+    return style?.getRootNode() === document ? style : null;
+  };
+  const global = connectedStyle(GLOBAL_CSS_STYLE_ID);
+  const site = connectedStyle(CSS_STYLE_ID);
+  if (!global && !site) return;
+
+  const injectedSheets = new Set<Element>(styles.values());
+  let lastAuthorSheet: Element | undefined;
+  for (const sheet of document.querySelectorAll(STYLESHEET_SELECTOR)) {
+    if (!injectedSheets.has(sheet)) lastAuthorSheet = sheet;
+  }
+
+  const { head, body, documentElement } = document;
+  const precedes = (first: Element, second: Element) =>
+    Boolean(
+      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  const canAppendAfterSheets = (
+    parent: HTMLElement | null,
+  ): parent is HTMLElement =>
+    parent !== null &&
+    (!lastAuthorSheet ||
+      parent.contains(lastAuthorSheet) ||
+      precedes(lastAuthorSheet, parent));
+  const destination = canAppendAfterSheets(head)
+    ? head
+    : canAppendAfterSheets(body)
+      ? body
+      : documentElement;
+  const needsMove = (style: HTMLStyleElement) =>
+    (style.parentElement !== head &&
+      style.parentElement !== body &&
+      style.parentElement !== destination) ||
+    (lastAuthorSheet !== undefined && precedes(style, lastAuthorSheet));
+
+  // The source-order tie breaker includes document styles outside <head>.
+  // Keep saved sheets in a stable container and leave correctly ordered ones
+  // in place, including across settings reloads.
+  if (site && needsMove(site)) destination.append(site);
+  if (global && (needsMove(global) || (site && precedes(site, global)))) {
+    (site?.parentElement ?? destination).insertBefore(global, site);
+  }
 }
 
 export function applySettings(
@@ -684,49 +782,26 @@ export function applySettings(
   // Global CSS is independently toggleable from the per-host stylesheet, so
   // it gets its own element - and is emitted before it, so a site-specific
   // rule at equal specificity wins the cascade over the global one.
-  ensureStyle(GLOBAL_CSS_STYLE_ID, globalCSS, true);
+  ensureStyle(GLOBAL_CSS_STYLE_ID, globalCSS);
   // `cssEnabled !== false` rather than a truthiness test: settings stored
   // before the per-host CSS toggle existed have no such key, and those must
   // keep applying their CSS.
   ensureStyle(
     CSS_STYLE_ID,
     settings.cssEnabled !== false ? settings.customCSS : "",
-    true,
   );
 
-  // ensureStyle only moves an element to the end of <head> the first time it
-  // gets there (see its comment) - a no-op guard that keeps applySettings
-  // from becoming a DOM mutation, and therefore a MutationObserver trigger,
-  // on every reapply. That guard means the *first* time the per-host element
-  // already exists and the global element is created after it, the global
-  // one lands after the per-host one in the DOM even though this function
-  // just emitted it first. Detect and correct exactly that one case; once
-  // fixed it stays fixed; no correction needed when either element is absent
-  // or already in the right order.
-  const globalEl = document.getElementById(GLOBAL_CSS_STYLE_ID);
-  const perHostEl = document.getElementById(CSS_STYLE_ID);
-  if (
-    globalEl &&
-    perHostEl &&
-    document.head &&
-    !(
-      globalEl.compareDocumentPosition(perHostEl) &
-      Node.DOCUMENT_POSITION_FOLLOWING
-    )
-  ) {
-    document.head.append(perHostEl);
-  }
+  ensureSavedCSSOrder();
 }
 
 export function removeInjectedStyles(): void {
-  document.getElementById(FONT_STYLE_ID)?.remove();
-  document.getElementById(GLOBAL_CSS_STYLE_ID)?.remove();
-  document.getElementById(CSS_STYLE_ID)?.remove();
-  document.getElementById(CUSTOM_FONTS_STYLE_ID)?.remove();
+  const styles = injectedStyles();
+  for (const style of styles.values()) style.remove();
+  styles.clear();
 }
 
 export function removeCSS(): void {
-  document.getElementById(CSS_STYLE_ID)?.remove();
+  ensureStyle(CSS_STYLE_ID, "");
 }
 
 // Escapes a string so it is safe to embed inside a single-quoted CSS string

@@ -140,9 +140,33 @@ export function installChromeMock(): void {
     },
   };
 
+  // The dev popup navigates the same tab to Options, so its session storage
+  // provides the same short-lived handoff across the document change.
+  const sessionKey = "styleshift:mock-session-storage";
+  const readSession = (): Record<string, unknown> =>
+    JSON.parse(window.sessionStorage.getItem(sessionKey) ?? "{}");
+  const session = {
+    async get(key?: string | null) {
+      const entries = readSession();
+      return key ? { [key]: entries[key] } : entries;
+    },
+    async set(items: Record<string, unknown>) {
+      const entries = { ...readSession(), ...items };
+      window.sessionStorage.setItem(sessionKey, JSON.stringify(entries));
+    },
+    async remove(keys: string | string[]) {
+      const entries = readSession();
+      for (const key of typeof keys === "string" ? [keys] : keys) {
+        delete entries[key];
+      }
+      window.sessionStorage.setItem(sessionKey, JSON.stringify(entries));
+    },
+  };
+
   const chromeMock = {
     storage: {
       local,
+      session,
       onChanged: {
         addListener: (listener: StorageListener) => listeners.add(listener),
         removeListener: (listener: StorageListener) =>
@@ -153,8 +177,15 @@ export function installChromeMock(): void {
       async query() {
         return [mockTab];
       },
-      async create() {
-        return undefined;
+      async create({ url }: { url: string }) {
+        const destination = new URL(url, window.location.href);
+        if (destination.pathname === "/options.html") {
+          for (const key of ["demo", "state", "locale", "theme"]) {
+            const value = params.get(key);
+            if (value !== null) destination.searchParams.set(key, value);
+          }
+          window.location.assign(destination);
+        }
       },
       async sendMessage() {
         return undefined;

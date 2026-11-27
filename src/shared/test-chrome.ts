@@ -15,10 +15,13 @@ export type StorageListener = (
   area: string,
 ) => void;
 
-export function createChromeStub(store: Record<string, unknown>) {
+export function createChromeStub(
+  store: Record<string, unknown>,
+  sessionStore: Record<string, unknown> = {},
+) {
   const listeners = new Set<StorageListener>();
 
-  const local = {
+  const storageArea = (store: Record<string, unknown>, area: string) => ({
     async get(keys?: string | string[] | null) {
       if (keys === null || keys === undefined) {
         return { ...store };
@@ -34,7 +37,7 @@ export function createChromeStub(store: Record<string, unknown>) {
         changes[key] = { oldValue: store[key], newValue: value };
         store[key] = value;
       }
-      listeners.forEach((listener) => listener(changes, "local"));
+      listeners.forEach((listener) => listener(changes, area));
     },
     async remove(keys: string | string[]) {
       const list = Array.isArray(keys) ? keys : [keys];
@@ -46,10 +49,10 @@ export function createChromeStub(store: Record<string, unknown>) {
         }
       }
       if (Object.keys(changes).length > 0) {
-        listeners.forEach((listener) => listener(changes, "local"));
+        listeners.forEach((listener) => listener(changes, area));
       }
     },
-  };
+  });
 
   return {
     runtime: {
@@ -57,7 +60,8 @@ export function createChromeStub(store: Record<string, unknown>) {
       onMessage: { addListener: () => {} },
     },
     storage: {
-      local,
+      local: storageArea(store, "local"),
+      session: storageArea(sessionStore, "session"),
       onChanged: {
         addListener: (listener: StorageListener) => listeners.add(listener),
       },

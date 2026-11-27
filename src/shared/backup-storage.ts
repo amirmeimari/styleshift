@@ -11,6 +11,8 @@ import {
 } from "./backup";
 import {
   AUTO_ENABLE_ALL_SITES_KEY,
+  CUSTOM_FONTS_KEY,
+  CUSTOM_FONT_INDEX_KEY,
   GLOBAL_CSS_KEY,
   GLOBAL_ENABLED_KEY,
   GLOBAL_FONT_STACK_KEY,
@@ -19,7 +21,7 @@ import {
   SAVED_CODE_FONT_NAMES_KEY,
   TYPOGRAPHY_KEY,
   normalizeTypography,
-  type StyleShiftSettings,
+  type StoredHostSettings,
 } from "./style-core";
 import { readCustomFonts, updateCustomFont } from "./custom-fonts";
 import {
@@ -29,6 +31,7 @@ import {
   readGlobalFontStack,
   readGlobalMonoFontStack,
   readTypography,
+  PREVIEW_TEXT_KEY,
 } from "./storage";
 import { LOCALE_STORAGE_KEY, isLocaleCode } from "./i18n/locales";
 import { THEME_STORAGE_KEY, isThemePref } from "./theme";
@@ -56,10 +59,10 @@ export async function collectBackup(
     includeFonts ? readCustomFonts() : Promise.resolve({}),
   ]);
 
-  const sites: Record<string, StyleShiftSettings> = {};
+  const sites: Record<string, StoredHostSettings> = {};
   for (const [key, value] of Object.entries(all)) {
     if (isHostSettingsKey(key) && value && typeof value === "object") {
-      sites[key] = value as StyleShiftSettings;
+      sites[key] = value as StoredHostSettings;
     }
   }
 
@@ -108,13 +111,26 @@ export async function collectBackup(
   });
 }
 
-export type BackupApplyReport = {
+type GlobalField = keyof StyleShiftBackupGlobals;
+type RestoreSetting = Exclude<GlobalField, "globalCSS"> | "previewText";
+
+export type BackupChanges = {
+  sites: string[];
+  stylesheets: (string | null)[];
+  settings: RestoreSetting[];
+  fonts: string[];
+};
+
+export type BackupEffects = { applied: BackupChanges; removed: BackupChanges };
+export type BackupMode = "merge" | "replace";
+
+export type BackupApplyReport = BackupEffects & {
   sitesWritten: number;
   fontsWritten: number;
   globalsWritten: string[];
 };
 
-const GLOBAL_KEY_MAP: Record<keyof StyleShiftBackupGlobals, string> = {
+const GLOBAL_KEY_MAP: Record<GlobalField, string> = {
   enabled: GLOBAL_ENABLED_KEY,
   autoEnableAllSites: AUTO_ENABLE_ALL_SITES_KEY,
   fontStack: GLOBAL_FONT_STACK_KEY,
@@ -127,57 +143,119 @@ const GLOBAL_KEY_MAP: Record<keyof StyleShiftBackupGlobals, string> = {
   globalCSS: GLOBAL_CSS_KEY,
 };
 
-// Merge overwrites only the keys present in the backup; hosts/globals absent
-// from the file are left untouched. Replace makes storage match the backup
-// exactly: every StyleShift-owned key present before the import but absent
-// from the backup - including theme/language if the file predates them, and
-// every site not listed - is removed, not just left alone.
-export async function applyBackup(
-  backup: StyleShiftBackup,
-  mode: "merge" | "replace",
-): Promise<BackupApplyReport> {
-  const payload: Record<string, unknown> = {};
-  const globalsWritten: string[] = [];
+const GLOBAL_FIELDS = Object.keys(GLOBAL_KEY_MAP) as GlobalField[];
 
-  for (const [field, key] of Object.entries(GLOBAL_KEY_MAP) as [
-    keyof StyleShiftBackupGlobals,
-    string,
-  ][]) {
+export async function readBackupRestoreState(): Promise<
+  Record<string, unknown>
+> {
+  return chrome.storage.local.get(null);
+}
+
+function hasSiteCSS(settings: unknown): boolean {
+  const site = settings as Partial<StoredHostSettings> | undefined;
+  return typeof site?.customCSS === "string" && site.customCSS.length > 0;
+}
+
+function storedFontNames(before: Record<string, unknown>) {
+  const index = before[CUSTOM_FONT_INDEX_KEY] as
+    Record<string, { name?: string }> | undefined;
+  const legacy = before[CUSTOM_FONTS_KEY] as typeof index;
+  return index && Object.keys(index).length > 0 ? index : (legacy ?? {});
+}
+
+// The preview and storage writes use the same list of writes and stale keys.
+export function planBackupRestore(
+  backup: StyleShiftBackup,
+  mode: BackupMode,
+  before: Record<string, unknown>,
+) {
+  const payload: Record<string, unknown> = {};
+  const globalsWritten = GLOBAL_FIELDS.filter(
+    (field) => backup.globals[field] !== undefined,
+  );
+  for (const field of globalsWritten) {
+    const key = GLOBAL_KEY_MAP[field];
     const value = backup.globals[field];
-    if (value === undefined) {
-      continue;
-    }
     payload[key] = field === "typography" ? normalizeTypography(value) : value;
-    globalsWritten.push(field);
   }
 
-  for (const [host, settings] of Object.entries(backup.sites)) {
+  const siteEntries = Object.entries(backup.sites);
+  for (const [host, settings] of siteEntries) {
     payload[host] = settings;
   }
 
-  if (mode === "replace") {
-    // Snapshot every owned key before writing anything, so the cleanup pass
-    // below can tell "existed before, absent from the backup" apart from
-    // "just written by this import" - including font index/chunk keys,
-    // which are cleaned up implicitly here and rebuilt by the font pass.
-    const before = (await chrome.storage.local.get(null)) as Record<
-      string,
-      unknown
-    >;
-    const ownedBefore = Object.keys(before).filter(
-      (key) => key.startsWith("__styleshift") || isValidHostSettingsKey(key),
-    );
-
-    // Write first, remove second: a crash between the two steps leaves the
-    // user with the new settings rather than with nothing at all.
-    await chrome.storage.local.set(payload);
-    const stale = ownedBefore.filter((key) => !(key in payload));
-    if (stale.length > 0) {
-      await chrome.storage.local.remove(stale);
-    }
-  } else {
-    await chrome.storage.local.set(payload);
+  const stale =
+    mode === "replace"
+      ? Object.keys(before).filter(
+          (key) =>
+            (key.startsWith("__styleshift") || isValidHostSettingsKey(key)) &&
+            !(key in payload),
+        )
+      : [];
+  const staleKeys = new Set(stale);
+  const removedSites = stale.filter(isHostSettingsKey);
+  const removedStylesheets: BackupChanges["stylesheets"] = removedSites.filter(
+    (host) => hasSiteCSS(before[host]),
+  );
+  const appliedStylesheets: BackupChanges["stylesheets"] = [];
+  for (const [host, settings] of siteEntries) {
+    if (hasSiteCSS(settings)) appliedStylesheets.push(host);
+    else if (hasSiteCSS(before[host])) removedStylesheets.push(host);
   }
+  if (backup.globals.globalCSS) appliedStylesheets.push(null);
+  else if (
+    (staleKeys.has(GLOBAL_CSS_KEY) || backup.globals.globalCSS === "") &&
+    typeof before[GLOBAL_CSS_KEY] === "string" &&
+    before[GLOBAL_CSS_KEY].length > 0
+  )
+    removedStylesheets.push(null);
+
+  const fonts = new Map(
+    (backup.fonts ?? []).map((font) => [font.id, font.name]),
+  );
+  const removedSettings = GLOBAL_FIELDS.filter(
+    (field): field is Exclude<GlobalField, "globalCSS"> =>
+      field !== "globalCSS" && staleKeys.has(GLOBAL_KEY_MAP[field]),
+  );
+  const effects: BackupEffects = {
+    applied: {
+      sites: siteEntries.map(([host]) => host),
+      stylesheets: appliedStylesheets,
+      settings: globalsWritten.filter((field) => field !== "globalCSS"),
+      fonts: [...fonts.values()],
+    },
+    removed: {
+      sites: removedSites,
+      stylesheets: removedStylesheets,
+      settings: staleKeys.has(PREVIEW_TEXT_KEY)
+        ? [...removedSettings, "previewText"]
+        : removedSettings,
+      fonts:
+        mode === "replace"
+          ? Object.entries(storedFontNames(before)).flatMap(([id, font]) =>
+              fonts.has(id) ? [] : [font?.name || id],
+            )
+          : [],
+    },
+  };
+
+  return { effects, globalsWritten, payload, stale };
+}
+
+export async function applyBackup(
+  backup: StyleShiftBackup,
+  mode: BackupMode,
+  before?: Record<string, unknown>,
+): Promise<BackupApplyReport> {
+  const { effects, globalsWritten, payload, stale } = planBackupRestore(
+    backup,
+    mode,
+    before ?? (await readBackupRestoreState()),
+  );
+
+  // Write first so interruption before cleanup leaves the incoming settings stored.
+  await chrome.storage.local.set(payload);
+  if (stale.length > 0) await chrome.storage.local.remove(stale);
 
   // Reuses updateCustomFont's existing chunking/index-merge logic, which is
   // exactly what "merge" needs (it preserves fonts the backup doesn't
@@ -190,7 +268,8 @@ export async function applyBackup(
   }
 
   return {
-    sitesWritten: Object.keys(backup.sites).length,
+    ...effects,
+    sitesWritten: effects.applied.sites.length,
     fontsWritten,
     globalsWritten,
   };

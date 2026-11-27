@@ -1,11 +1,11 @@
 import {
-  DEFAULT_SETTINGS,
   TYPOGRAPHY_KEY,
+  getHostname,
   isInjectableUrl,
   normalizeTypography,
 } from "@/shared/style-core";
 import { applyMinimumFontSize } from "@/shared/min-font-size";
-import { resolveHostSettings, updateHostSettings } from "@/shared/storage";
+import { patchHostSettings } from "@/shared/storage";
 import { requestReinject } from "@/shared/tabs";
 import type { ReinjectMessage } from "@/shared/messages";
 
@@ -75,22 +75,12 @@ async function handleToggleFontCommand(): Promise<void> {
     return;
   }
 
-  const hostname = new URL(tab.url!).hostname;
+  const hostname = getHostname(tab.url);
+  if (!hostname) return;
 
-  // Same base-settings rule as the popup's saveAndInject: when hostname has
-  // no own record (it's inheriting from an ancestor, or has nothing), base on
-  // DEFAULT_SETTINGS rather than the resolved ancestor settings - otherwise
-  // toggling the shortcut on a subdomain would freeze a permanent copy of the
-  // ancestor's customCSS/fontFamily onto it.
-  const resolved = await resolveHostSettings(hostname);
-  const base =
-    resolved.sourceHost === hostname
-      ? resolved.settings
-      : { ...DEFAULT_SETTINGS, fontEnabled: resolved.settings.fontEnabled };
-  await updateHostSettings(hostname, {
-    ...base,
-    fontEnabled: !base.fontEnabled,
-  });
+  await patchHostSettings(hostname, ({ fontEnabled }) => ({
+    fontEnabled: !fontEnabled,
+  }));
   await requestReinject(tab.id);
 }
 

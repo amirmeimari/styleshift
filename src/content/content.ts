@@ -9,19 +9,21 @@ import {
   CUSTOM_FONTS_KEY,
   CUSTOM_FONT_CHUNK_PREFIX,
   CUSTOM_FONT_INDEX_KEY,
-  CSS_STYLE_ID,
   EDITABLE_SELECTOR,
-  FONT_STYLE_ID,
   GLOBAL_CSS_KEY,
-  GLOBAL_CSS_STYLE_ID,
   GLOBAL_ENABLED_KEY,
   GLOBAL_FONT_STACK_KEY,
   GLOBAL_MONO_FONT_STACK_KEY,
+  STYLESHEET_SELECTOR,
   TYPOGRAPHY_KEY,
   applySettings,
   customFontFaces,
+  ensureSavedCSSOrder,
   ensureStyle,
+  hasRemovedInjectedStyle,
   hostSettingsCandidates,
+  hostSettingsKeyVariants,
+  parseFontStack,
   removeInjectedStyles,
   serializeFontStack,
 } from "@/shared/style-core";
@@ -36,19 +38,28 @@ import {
 import { readCustomFonts } from "@/shared/custom-fonts";
 import {
   BUILTIN_FONTS_STYLE_ID,
-  BUILTIN_FONT_NAMES,
+  BUILTIN_FONTS,
   builtinFontFaces,
 } from "@/shared/builtin-fonts";
 import { isReinjectMessage } from "@/shared/messages";
 
-// Bundled fonts are declared once; their @font-face rules reference packaged
-// woff2 files via the extension origin (web_accessible_resources).
-function injectBuiltinFonts(): void {
-  ensureStyle(
-    BUILTIN_FONTS_STYLE_ID,
-    builtinFontFaces((path) => chrome.runtime.getURL(path)),
-  );
+function getStylingHostname(): string {
+  const top = window.top;
+  if (top === window) return window.location.hostname;
+
+  // A related frame can share the site's Window.origin even if its URL has
+  // no hostname, as with about:blank. Reject opaque origins.
+  const origin = window.origin;
+  if (!top || origin === "null") return "";
+  try {
+    return origin === top.origin ? top.location.hostname : "";
+  } catch {
+    // Chrome denies access to the top-level origin from a cross-origin frame.
+    return "";
+  }
 }
+
+const hostname = getStylingHostname();
 
 async function injectCustomFonts(generation: number): Promise<string[]> {
   try {
@@ -69,11 +80,6 @@ let applyGeneration = 0;
 
 async function loadAndApply() {
   const generation = ++applyGeneration;
-  const hostname = window.location.hostname;
-
-  if (!hostname) {
-    return;
-  }
 
   const globalEnabled = await readGlobalEnabled();
 
@@ -106,17 +112,31 @@ async function loadAndApply() {
 
   settings.fontFamily = serializeFontStack(globalFontStack);
   settings.monoFontFamily = serializeFontStack(globalMonoFontStack);
-  injectBuiltinFonts();
   const customFontNames = await injectCustomFonts(generation);
 
   if (generation !== applyGeneration) {
     return;
   }
 
-  // Bundled fonts are always available, alongside any uploaded/imported ones.
+  const selectedNames = new Set(
+    [
+      ...parseFontStack(settings.fontFamily),
+      ...parseFontStack(settings.monoFontFamily),
+    ].map((name) => name.toLowerCase()),
+  );
+  // Page styles can use the same family names. Declare only the faces the
+  // enabled stacks need, and let uploaded faces win over bundled namesakes.
+  for (const name of customFontNames) selectedNames.delete(name.toLowerCase());
+  const builtinFonts = settings.fontEnabled
+    ? BUILTIN_FONTS.filter((font) => selectedNames.has(font.name.toLowerCase()))
+    : [];
+  ensureStyle(
+    BUILTIN_FONTS_STYLE_ID,
+    builtinFontFaces((path) => chrome.runtime.getURL(path), builtinFonts),
+  );
   applySettings(
     settings,
-    [...BUILTIN_FONT_NAMES, ...customFontNames],
+    [...builtinFonts.map((font) => font.name), ...customFontNames],
     typography,
     globalCSS,
   );
@@ -131,29 +151,6 @@ function scheduleLoadAndApply(delay = 50) {
     reapplyTimer = undefined;
     loadAndApply();
   }, delay);
-}
-
-const INJECTED_STYLE_IDS = [
-  FONT_STYLE_ID,
-  GLOBAL_CSS_STYLE_ID,
-  CSS_STYLE_ID,
-  CUSTOM_FONTS_STYLE_ID,
-  BUILTIN_FONTS_STYLE_ID,
-];
-const INJECTED_STYLE_SELECTOR = INJECTED_STYLE_IDS.map((id) => `#${id}`).join(
-  ", ",
-);
-
-function hasInjectedStyle(node: Node): boolean {
-  if (!(node instanceof Element)) {
-    return false;
-  }
-
-  if (INJECTED_STYLE_IDS.includes(node.id)) {
-    return true;
-  }
-
-  return Boolean(node.querySelector(INJECTED_STYLE_SELECTOR));
 }
 
 function watchUrlChanges() {
@@ -213,6 +210,27 @@ function watchPageLifecycle() {
 
 function watchDynamicPageChanges() {
   const observer = new MutationObserver((mutations) => {
+    if (
+      mutations.some(({ target, type, addedNodes }) => {
+        if (!target.isConnected) return false;
+        if (type === "attributes") {
+          return (
+            target instanceof HTMLLinkElement &&
+            target.matches(STYLESHEET_SELECTOR)
+          );
+        }
+        return Array.from(addedNodes).some(
+          (node) =>
+            node instanceof Element &&
+            node.isConnected &&
+            (node.matches(STYLESHEET_SELECTOR) ||
+              node.querySelector(STYLESHEET_SELECTOR)),
+        );
+      })
+    ) {
+      ensureSavedCSSOrder();
+    }
+
     // A reapply is already queued - no need to inspect this batch, the pending
     // run will pick up the latest DOM state.
     if (reapplyTimer !== undefined) {
@@ -222,11 +240,20 @@ function watchDynamicPageChanges() {
     let needsReapply = false;
 
     for (const mutation of mutations) {
-      // One of our injected <style> elements was removed (or the whole
-      // documentElement was swapped) - reapply to restore it.
+      if (mutation.type !== "childList") continue;
+
+      // A root, head, or body appeared or was replaced, or an injected
+      // sheet was removed. Reload to restore the saved CSS and font sheets.
       if (
-        mutation.target === document.documentElement ||
-        Array.from(mutation.removedNodes).some(hasInjectedStyle)
+        (mutation.target === document &&
+          Array.from(mutation.addedNodes).includes(document.documentElement)) ||
+        (mutation.target === document.documentElement &&
+          [...mutation.addedNodes, ...mutation.removedNodes].some(
+            (node) =>
+              node instanceof HTMLHeadElement ||
+              node instanceof HTMLBodyElement,
+          )) ||
+        Array.from(mutation.removedNodes).some(hasRemovedInjectedStyle)
       ) {
         needsReapply = true;
         break;
@@ -255,23 +282,21 @@ function watchDynamicPageChanges() {
     }
   });
 
-  observer.observe(document.documentElement, {
+  // Keep watching when the page replaces the <html> element itself.
+  observer.observe(document, {
+    attributeFilter: ["rel"],
     childList: true,
     subtree: true,
   });
 }
 
-loadAndApply();
-watchDynamicPageChanges();
-watchUrlChanges();
-watchPageLifecycle();
-
-chrome.storage.onChanged.addListener((changes, areaName) => {
+function handleSettingsChange(
+  changes: Record<string, chrome.storage.StorageChange>,
+  areaName: string,
+) {
   if (areaName !== "local") {
     return;
   }
-
-  const hostname = window.location.hostname;
 
   const globalChange = changes[GLOBAL_ENABLED_KEY];
   if (globalChange?.newValue === false) {
@@ -304,15 +329,25 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     changes[GLOBAL_MONO_FONT_STACK_KEY] ||
     changes[TYPOGRAPHY_KEY] ||
     changes[GLOBAL_CSS_KEY] ||
-    hostSettingsCandidates(hostname).some((key) => changes[key]);
+    hostSettingsCandidates(hostname)
+      .flatMap(hostSettingsKeyVariants)
+      .some((key) => changes[key]);
 
   if (settingsChanged) {
     scheduleLoadAndApply(0);
   }
-});
+}
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (isReinjectMessage(message)) {
-    scheduleLoadAndApply(0);
-  }
-});
+if (hostname) {
+  loadAndApply();
+  watchDynamicPageChanges();
+  watchUrlChanges();
+  watchPageLifecycle();
+
+  chrome.storage.onChanged.addListener(handleSettingsChange);
+  chrome.runtime.onMessage.addListener((message) => {
+    if (isReinjectMessage(message)) {
+      scheduleLoadAndApply(0);
+    }
+  });
+}

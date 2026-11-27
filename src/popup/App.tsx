@@ -59,6 +59,7 @@ import type {
   TypographySettings,
 } from "@/shared/styleshift";
 import {
+  DEFAULT_PREVIEW_TEXT,
   DEFAULT_SETTINGS,
   DEFAULT_TYPOGRAPHY,
   POPULAR_SITE_PRESETS,
@@ -69,6 +70,7 @@ import {
   getHostname,
   hostMatchesPreset,
   isInjectableUrl,
+  patchHostSettings,
   readAutoEnableAllSites,
   readCustomFonts,
   readGlobalCSS,
@@ -76,6 +78,7 @@ import {
   readGlobalFontStack,
   readGlobalMonoFontStack,
   readHostSettings,
+  readPreviewText,
   readSavedFontNames,
   readTypography,
   requestReinject,
@@ -86,10 +89,16 @@ import {
   updateGlobalEnabled,
   updateGlobalFontStack,
   updateGlobalMonoFontStack,
-  updateHostSettings,
+  updatePreviewText,
   updateTypography,
 } from "@/shared/styleshift";
 import { formatCSS } from "@/css-editor/format-css";
+import {
+  cssDraftHandoffToken,
+  discardCssDraftHandoff,
+  storeCssDraftHandoff,
+  type CssDraftHandoff,
+} from "@/shared/css-draft-handoff";
 import {
   createCssDrafts,
   discardCssDraft,
@@ -122,6 +131,15 @@ const PRIMARY_TABS: {
 // Seven columns keep every shortcut reachable without horizontal clipping in
 // the compact popup shell.
 const PRESET_COLUMN_COUNT = 7;
+
+async function readPresetEntries(presets = POPULAR_SITE_PRESETS) {
+  return Promise.all(
+    presets.map(
+      async ({ host }) =>
+        [host, (await readHostSettings(host)).fontEnabled] as const,
+    ),
+  );
+}
 
 type TypographyField = "lineHeight" | "letterSpacing" | "fontWeight";
 type FontView = "pairing" | "typography";
@@ -219,7 +237,11 @@ export function App() {
   const [monoFontComboboxOpen, setMonoFontComboboxOpen] = useState(false);
   const [monoFontDraft, setMonoFontDraft] = useState("");
   const [fontView, setFontView] = useState<FontView>("pairing");
-  const [previewText, setPreviewText] = useState("The web, your way.");
+  const typographyButtonRef = useRef<HTMLButtonElement>(null);
+  const typographyBackButtonRef = useRef<HTMLButtonElement>(null);
+  const focusOnFontViewChange = useRef(false);
+  const [previewText, setPreviewText] = useState(DEFAULT_PREVIEW_TEXT);
+  const previewTextGeneration = useRef(0);
   const [fontSaveState, setFontSaveState] = useState<SaveState>("idle");
   const fontSaveGeneration = useRef(0);
   const fontStackGeneration = useRef(0);
@@ -233,6 +255,7 @@ export function App() {
     {},
   );
   const [presetStates, setPresetStates] = useState<Record<string, boolean>>({});
+  const hostUpdateQueue = useRef(Promise.resolve());
   const [failedPresetIcons, setFailedPresetIcons] = useState<
     Record<string, boolean>
   >({});
@@ -241,9 +264,13 @@ export function App() {
   // means nothing matched (defaults), equal to `hostname` means this host has
   // its own record, anything else means it's inheriting from that ancestor.
   const [sourceHost, setSourceHost] = useState<string | null>(null);
+  const [cssSourceHost, setCssSourceHost] = useState<string | null>(null);
   const [includeSubdomains, setIncludeSubdomains] = useState(true);
   const [cssScope, setCssScope] = useState<CssScope>("site");
   const [cssDrafts, setCssDrafts] = useState(() => createCssDrafts());
+  const [popOutState, setPopOutState] = useState<"idle" | "opening" | "error">(
+    "idle",
+  );
   const [cssSaveStates, setCssSaveStates] = useState<
     Record<CssScope, SaveState>
   >({ site: "idle", global: "idle" });
@@ -251,6 +278,7 @@ export function App() {
     Record<CssScope, "idle" | "copied" | "error">
   >({ site: "idle", global: "idle" });
   const [autoEnableAllSites, setAutoEnableAllSites] = useState(false);
+  const [autoEnablePending, setAutoEnablePending] = useState(false);
   const [typography, setTypography] =
     useState<TypographySettings>(DEFAULT_TYPOGRAPHY);
   const { locale, setLocale } = useI18n();
@@ -338,6 +366,7 @@ export function App() {
           storedTypography,
           storedGlobalCSS,
           storedAutoEnable,
+          storedPreviewText,
         ] = await Promise.all([
           host ? resolveHostSettings(host) : Promise.resolve(null),
           readGlobalEnabled(),
@@ -348,6 +377,7 @@ export function App() {
           readTypography(),
           readGlobalCSS(),
           readAutoEnableAllSites(),
+          readPreviewText(),
         ]);
         const settings = resolved?.settings ?? DEFAULT_SETTINGS;
         // Use the same shared readers as injection: absent keys mean no text
@@ -355,15 +385,7 @@ export function App() {
         // Legacy host fields stay stored, but never select a shared pairing.
         const hydratedFontFamily = serializeFontStack(hydratedFontStack);
         const hydratedMonoFont = hydratedMonoFontStack[0] ?? "";
-        const presetEntries = await Promise.all(
-          POPULAR_SITE_PRESETS.map(
-            async (preset) =>
-              [
-                preset.host,
-                (await readHostSettings(preset.host)).fontEnabled,
-              ] as const,
-          ),
-        );
+        const presetEntries = await readPresetEntries();
 
         if (!mounted) {
           return;
@@ -383,11 +405,13 @@ export function App() {
         setPresetStates(Object.fromEntries(presetEntries));
         setCssEnabled(settings.cssEnabled !== false);
         setSourceHost(resolved?.sourceHost ?? null);
+        setCssSourceHost(resolved?.cssSourceHost ?? null);
         setIncludeSubdomains(settings.includeSubdomains !== false);
         setCssDrafts(createCssDrafts(settings.customCSS, storedGlobalCSS));
         setTypography(storedTypography);
         persistedTypography.current = storedTypography;
         setAutoEnableAllSites(storedAutoEnable);
+        setPreviewText(storedPreviewText);
         setLoaded(true);
       } catch (error) {
         console.error(error);
@@ -407,31 +431,35 @@ export function App() {
   // newly opened screen always starts at its own heading.
   useEffect(() => {
     popupScrollRef.current?.scrollTo({ top: 0 });
+    if (focusOnFontViewChange.current) {
+      focusOnFontViewChange.current = false;
+      const button =
+        fontView === "typography"
+          ? typographyBackButtonRef.current
+          : typographyButtonRef.current;
+      button?.focus();
+    }
   }, [activeTab, fontView]);
 
-  // Merges `patch` onto hostname's own record and persists + reinjects the
-  // result. When hostname has no own record yet (it's inheriting from an
-  // ancestor, or has nothing), the base is DEFAULT_SETTINGS with only the
-  // resolved fontEnabled fallback carried over - never the ancestor's other
-  // fields. Spreading the ancestor's full resolved settings here (as this
-  // used to) would freeze a permanent copy of its customCSS/fontFamily onto
-  // the child the moment the user touched any unrelated switch, silently
-  // forking it off future changes to the parent - the same domain-boundary
-  // leak handlePresetToggle already guards against below.
+  function changeFontView(view: FontView, clickCount: number) {
+    // Keyboard and assistive technology activations produce a click with no
+    // pointer click count. Keep pointer navigation's existing scroll behavior.
+    focusOnFontViewChange.current = clickCount === 0;
+    setFontView(view);
+  }
+
   async function saveAndInject(patch: Partial<StyleShiftSettings>) {
     if (!hostname) {
       return;
     }
 
-    const resolved = await resolveHostSettings(hostname);
-    const base =
-      resolved.sourceHost === hostname
-        ? resolved.settings
-        : { ...DEFAULT_SETTINGS, fontEnabled: resolved.settings.fontEnabled };
-    const next = { ...base, ...patch };
-    await updateHostSettings(hostname, next);
-    // Writing here always materializes hostname's own record.
-    setSourceHost(hostname);
+    const {
+      settings: next,
+      sourceHost: nextSourceHost,
+      cssSourceHost: nextCssSourceHost,
+    } = await patchHostSettings(hostname, patch);
+    setSourceHost(nextSourceHost);
+    setCssSourceHost(nextCssSourceHost);
     setCssEnabled(next.cssEnabled !== false);
     setIncludeSubdomains(next.includeSubdomains !== false);
     setCssDrafts((drafts) =>
@@ -459,6 +487,18 @@ export function App() {
     } catch {
       setGlobalEnabled(previous);
       setActionError(true);
+    }
+  }
+
+  async function persistPreviewText(text: string) {
+    const generation = ++previewTextGeneration.current;
+    setPreviewText(text);
+    setActionError(false);
+    // Start saving on input because the popup can close at any time.
+    try {
+      await updatePreviewText(text);
+    } catch {
+      if (previewTextGeneration.current === generation) setActionError(true);
     }
   }
 
@@ -545,82 +585,100 @@ export function App() {
     await persistMonoFont("");
   }
 
-  async function handleFontToggle(checked: boolean) {
-    const previous = fontEnabled;
-    const previousPresets = presetStates;
-    setActionError(false);
-    setFontEnabled(checked);
-    const matchedPreset = POPULAR_SITE_PRESETS.find((preset) =>
-      hostMatchesPreset(hostname, preset.host),
-    );
+  function queueHostUpdate(update: () => Promise<void>) {
+    // Font switches can affect the same site. Keep their writes and UI
+    // refreshes together so a later action cannot race a read.
+    const previous = hostUpdateQueue.current;
+    const run = async () => {
+      await previous;
+      await update();
+    };
+    const next = run();
+    hostUpdateQueue.current = next.catch(() => undefined);
+    return next;
+  }
 
-    if (matchedPreset) {
-      setPresetStates((previous) => ({
-        ...previous,
-        [matchedPreset.host]: checked,
-      }));
-    }
+  async function refreshPresetStates(host?: string) {
+    const affected =
+      host === undefined
+        ? POPULAR_SITE_PRESETS
+        : POPULAR_SITE_PRESETS.filter((preset) =>
+            hostMatchesPreset(preset.host, host),
+          );
+    if (!affected.length) return;
 
     try {
-      await saveAndInject({
-        fontEnabled: checked,
-      });
-    } catch {
-      setFontEnabled(previous);
-      setPresetStates(previousPresets);
+      const entries = await readPresetEntries(affected);
+      setPresetStates((previous) => ({
+        ...previous,
+        ...Object.fromEntries(entries),
+      }));
+    } catch (error) {
+      console.error("Error refreshing preset settings:", error);
       setActionError(true);
     }
   }
 
-  async function handlePresetToggle(host: string) {
-    setActionError(false);
-    try {
-      const current = presetStates[host] ?? true;
-      const next = !current;
-      // Start from the preset host's own record if it has one, never from
-      // whatever it currently inherits - spreading an inherited ancestor's
-      // settings here would copy that ancestor's CSS across a domain boundary.
-      const resolved = await resolveHostSettings(host);
-      const base =
-        resolved.sourceHost === host ? resolved.settings : DEFAULT_SETTINGS;
-
-      await updateHostSettings(host, {
-        ...base,
-        fontEnabled: next,
-      });
-
-      setPresetStates((previous) => ({ ...previous, [host]: next }));
-
-      if (!hostMatchesPreset(hostname, host)) {
-        return;
-      }
-
-      setFontEnabled(next);
-
-      if (host === hostname) {
-        // The write above just materialized hostname's own record.
-        setSourceHost(hostname);
-      } else if (sourceHost === hostname) {
-        // hostname already shadows this preset with its own record (e.g.
-        // "www.github.com" vs "github.com") - keep it in sync. Otherwise
-        // hostname now inherits the preset's new settings automatically, and
-        // writing here would fork it off unnecessarily.
-        const currentSettings = await readHostSettings(hostname);
-        await updateHostSettings(hostname, {
-          ...currentSettings,
-          fontEnabled: next,
-        });
-      }
-
+  function handleFontToggle(checked: boolean) {
+    return queueHostUpdate(async () => {
+      setActionError(false);
       try {
-        const tab = await getActiveTab();
-        await requestReinject(tab.id);
-      } catch (error) {
-        console.error(error);
+        await saveAndInject({ fontEnabled: checked });
+        setFontEnabled(checked);
+        await refreshPresetStates(hostname);
+      } catch {
+        setActionError(true);
       }
-    } catch {
-      setActionError(true);
-    }
+    });
+  }
+
+  function handlePresetToggle(host: string) {
+    return queueHostUpdate(async () => {
+      setActionError(false);
+      try {
+        const presetSettings = await patchHostSettings(
+          host,
+          ({ fontEnabled }) => ({
+            fontEnabled: !fontEnabled,
+          }),
+        );
+        const matchesActiveSite = hostMatchesPreset(hostname, host);
+        const hasCloserPreset = POPULAR_SITE_PRESETS.some(
+          (preset) =>
+            preset.host !== host &&
+            hostMatchesPreset(preset.host, host) &&
+            hostMatchesPreset(hostname, preset.host),
+        );
+        // Preserve the active site's override when it has a more specific
+        // shortcut. Ordinary aliases with an existing rule still follow their
+        // own shortcut (e.g. www.github.com follows GitHub).
+        if (matchesActiveSite && host !== hostname && !hasCloserPreset) {
+          const activeSettings = await resolveHostSettings(hostname);
+          if (activeSettings.sourceHost === hostname) {
+            await patchHostSettings(hostname, {
+              fontEnabled: presetSettings.settings.fontEnabled,
+            });
+          }
+        }
+
+        await refreshPresetStates(host);
+        if (!matchesActiveSite) return;
+
+        const activeSettings = await resolveHostSettings(hostname);
+        setFontEnabled(activeSettings.settings.fontEnabled);
+        setSourceHost(activeSettings.sourceHost);
+        setCssSourceHost(activeSettings.cssSourceHost);
+
+        try {
+          const tab = await getActiveTab();
+          await requestReinject(tab.id);
+        } catch (error) {
+          console.error(error);
+        }
+      } catch {
+        setActionError(true);
+      }
+    });
   }
 
   async function persistTypography(
@@ -669,16 +727,24 @@ export function App() {
     }
   }
 
-  async function handleAutoEnableToggle(checked: boolean) {
-    const previous = autoEnableAllSites;
-    setActionError(false);
-    setAutoEnableAllSites(checked);
-    try {
-      await updateAutoEnableAllSites(checked);
-    } catch {
-      setAutoEnableAllSites(previous);
-      setActionError(true);
-    }
+  function handleAutoEnableToggle(checked: boolean) {
+    setAutoEnablePending(true);
+    return queueHostUpdate(async () => {
+      setActionError(false);
+      try {
+        await updateAutoEnableAllSites(checked);
+        setAutoEnableAllSites(checked);
+        if (hostname) {
+          const settings = await readHostSettings(hostname);
+          setFontEnabled(settings.fontEnabled);
+        }
+        await refreshPresetStates();
+      } catch {
+        setActionError(true);
+      } finally {
+        setAutoEnablePending(false);
+      }
+    });
   }
 
   async function reloadCustomFonts() {
@@ -690,7 +756,6 @@ export function App() {
     try {
       await saveAndInject({
         cssEnabled: checked,
-        customCSS: cssDrafts.site.saved,
       });
       setCssEnabled(checked);
       setCssSaveStates((state) => ({ ...state, site: "saved" }));
@@ -738,7 +803,6 @@ export function App() {
     try {
       await saveAndInject({
         includeSubdomains: checked,
-        customCSS: cssDrafts.site.saved,
       });
       setIncludeSubdomains(checked);
       setCssSaveStates((state) => ({ ...state, site: "saved" }));
@@ -750,7 +814,7 @@ export function App() {
 
   // Drops hostname's own record so it falls back to whatever it would
   // otherwise inherit (or to defaults, if nothing does).
-  async function handleResetHost() {
+  function handleResetHost() {
     if (!hostname) {
       return;
     }
@@ -760,70 +824,83 @@ export function App() {
     )
       return;
 
-    try {
-      await clearHostSettings(hostname);
-      const resolved = await resolveHostSettings(hostname);
-      const settings = resolved.settings;
-
-      setSourceHost(resolved.sourceHost);
-      setFontEnabled(settings.fontEnabled);
-      setCssEnabled(settings.cssEnabled !== false);
-      setIncludeSubdomains(settings.includeSubdomains !== false);
-      setCssDrafts((drafts) =>
-        replaceCssScope(drafts, "site", settings.customCSS),
-      );
-      setCssSaveStates((state) => ({ ...state, site: "saved" }));
-
-      const matchedPreset = POPULAR_SITE_PRESETS.find((preset) =>
-        hostMatchesPreset(hostname, preset.host),
-      );
-      if (matchedPreset) {
-        setPresetStates((previous) => ({
-          ...previous,
-          [matchedPreset.host]: settings.fontEnabled,
-        }));
-      }
-
+    return queueHostUpdate(async () => {
       try {
-        const tab = await getActiveTab();
-        await requestReinject(tab.id);
+        await clearHostSettings(hostname);
+        const resolved = await resolveHostSettings(hostname);
+        const settings = resolved.settings;
+
+        setSourceHost(resolved.sourceHost);
+        setCssSourceHost(resolved.cssSourceHost);
+        setFontEnabled(settings.fontEnabled);
+        setCssEnabled(settings.cssEnabled !== false);
+        setIncludeSubdomains(settings.includeSubdomains !== false);
+        setCssDrafts((drafts) =>
+          replaceCssScope(drafts, "site", settings.customCSS),
+        );
+        setCssSaveStates((state) => ({ ...state, site: "saved" }));
+
+        await refreshPresetStates(hostname);
+
+        try {
+          const tab = await getActiveTab();
+          await requestReinject(tab.id);
+        } catch (error) {
+          console.error(error);
+        }
       } catch (error) {
-        console.error(error);
+        console.error("Error resetting site:", error);
+        setCssSaveStates((state) => ({ ...state, site: "error" }));
       }
-    } catch (error) {
-      console.error("Error resetting site:", error);
-      setCssSaveStates((state) => ({ ...state, site: "error" }));
-    }
+    });
   }
 
-  // The popup is 420px wide and closes the instant it loses focus, which is
-  // why import's file picker (and any serious editing) has to live on the
-  // options page instead - open it pre-scoped to this host.
-  function handlePopOutEditor() {
+  async function handlePopOutEditor() {
     if (
       typeof chrome === "undefined" ||
       !chrome.tabs ||
+      popOutState === "opening" ||
       (cssScope === "site" && !hostname)
     ) {
       return;
     }
-    if (
-      isCssDraftDirty(cssDrafts, cssScope) &&
-      !window.confirm(t("editor.fullEditorDraftWarning"))
-    )
-      return;
-    chrome.tabs.create({
-      url: chrome.runtime.getURL(
-        cssScope === "site"
-          ? `options.html?host=${encodeURIComponent(hostname)}`
-          : "options.html?css=global",
-      ),
-    });
+    const route =
+      cssScope === "site"
+        ? `options.html?host=${encodeURIComponent(hostname)}`
+        : "options.html?css=global";
+    const drafts: CssDraftHandoff = {};
+    if (hostname && isCssDraftDirty(cssDrafts, "site")) {
+      drafts.site = { host: hostname, css: cssDrafts.site.draft };
+    }
+    if (isCssDraftDirty(cssDrafts, "global")) {
+      drafts.global = cssDrafts.global.draft;
+    }
+
+    setPopOutState("opening");
+    let hash = "";
+    try {
+      // Write before creating the tab, which closes the toolbar popup.
+      if (drafts.site || drafts.global !== undefined) {
+        hash = await storeCssDraftHandoff(drafts);
+      }
+      await chrome.tabs.create({ url: chrome.runtime.getURL(route + hash) });
+      setPopOutState("idle");
+    } catch (error) {
+      console.error("Error opening full CSS editor:", error);
+      const token = cssDraftHandoffToken(hash);
+      if (token) {
+        void discardCssDraftHandoff(token).catch(() => {});
+      }
+      setPopOutState("error");
+    }
   }
 
   const hasChanges = isCssDraftDirty(cssDrafts, cssScope);
   const currentCss = cssDrafts[cssScope];
-  const cssBusy = cssSaveStates[cssScope] === "saving";
+  const cssBusy =
+    cssSaveStates[cssScope] === "saving" || popOutState === "opening";
+  const cssSaving =
+    cssSaveStates.site === "saving" || cssSaveStates.global === "saving";
   const hasActivePrimaryTab = PRIMARY_TABS.some((tab) => tab.id === activeTab);
 
   function handleTabsKeyDown(event: React.KeyboardEvent<HTMLElement>) {
@@ -871,12 +948,23 @@ export function App() {
 
   const fontPreview = (
     <div className="rounded-lg border border-primary/10 bg-accent p-3">
-      <Label
-        htmlFor="font-preview"
-        className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-      >
-        {t("popup.preview")}
-      </Label>
+      <div className="flex items-center justify-between gap-3">
+        <Label
+          htmlFor="font-preview"
+          className="min-w-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+        >
+          {t("popup.preview")}
+        </Label>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-auto min-h-8 shrink-0 whitespace-normal py-1 hover:bg-background active:bg-muted"
+          onClick={() => persistPreviewText(DEFAULT_PREVIEW_TEXT)}
+        >
+          {t("popup.resetPreview")}
+        </Button>
+      </div>
       <Textarea
         id="font-preview"
         dir="auto"
@@ -884,7 +972,7 @@ export function App() {
         spellCheck={false}
         className="mt-2 resize-y text-start text-xl md:text-xl"
         value={previewText}
-        onChange={(event) => setPreviewText(event.target.value)}
+        onChange={(event) => persistPreviewText(event.target.value)}
         style={{
           fontFamily: fontFamily || undefined,
           lineHeight: typography.lineHeight ?? 1.45,
@@ -970,7 +1058,7 @@ export function App() {
                     id="site-font-enabled"
                     checked={fontEnabled}
                     onCheckedChange={handleFontToggle}
-                    disabled={!canApply}
+                    disabled={!canApply || autoEnablePending}
                     aria-label={t("popup.siteFonts")}
                   />
                 </div>
@@ -1202,9 +1290,12 @@ export function App() {
                           </Popover>
                         </div>
                         <button
+                          ref={typographyButtonRef}
                           type="button"
                           className="flex min-h-11 w-full items-center gap-3 px-3 text-start transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                          onClick={() => setFontView("typography")}
+                          onClick={(event) =>
+                            changeFontView("typography", event.detail)
+                          }
                         >
                           <span className="text-sm font-semibold">
                             {t("popup.typography")}
@@ -1305,9 +1396,12 @@ export function App() {
                   ) : (
                     <>
                       <button
+                        ref={typographyBackButtonRef}
                         type="button"
                         className="flex items-center gap-1 rounded-sm text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        onClick={() => setFontView("pairing")}
+                        onClick={(event) =>
+                          changeFontView("pairing", event.detail)
+                        }
                       >
                         <ArrowLeft
                           className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`}
@@ -1387,8 +1481,11 @@ export function App() {
                               >
                                 {t("options.minFontSizeTitle")}
                               </Label>
-                              <p className="text-[10px] leading-tight text-muted-foreground">
-                                {t("popup.minFontSizeScope")}
+                              <p
+                                id="typography-minFontSize-help"
+                                className="text-[10px] leading-tight text-muted-foreground"
+                              >
+                                {t("options.minFontSizeHelp")}
                               </p>
                             </div>
                             <div className="flex items-center gap-1">
@@ -1415,6 +1512,7 @@ export function App() {
                           </div>
                           <input
                             id="typography-minFontSize"
+                            aria-describedby="typography-minFontSize-help"
                             type="range"
                             min={TYPOGRAPHY_RANGES.minFontSize.min}
                             max={TYPOGRAPHY_RANGES.minFontSize.max}
@@ -1572,8 +1670,8 @@ export function App() {
                       {hostname ? (
                         <>
                           <bdi dir="ltr">{hostname}</bdi>
-                          {sourceHost && sourceHost !== hostname
-                            ? ` · ${t("popup.inheritedFrom", { host: sourceHost })}`
+                          {cssSourceHost && cssSourceHost !== hostname
+                            ? ` · ${t("popup.inheritedFrom", { host: cssSourceHost })}`
                             : ""}
                         </>
                       ) : (
@@ -1713,12 +1811,21 @@ export function App() {
                       variant="link"
                       size="sm"
                       className="ms-auto h-7 px-1 text-xs"
-                      disabled={cssScope === "site" && !hostname}
+                      disabled={
+                        cssSaving ||
+                        popOutState === "opening" ||
+                        (cssScope === "site" && !hostname)
+                      }
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       {t("options.popOutCss")}
                     </Button>
                   </div>
+                  {popOutState === "error" && (
+                    <p role="alert" className="text-xs text-destructive">
+                      {t("editor.fullEditorOpenError")}
+                    </p>
+                  )}
                   <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     {t("editor.cssLayering")}
@@ -1737,7 +1844,9 @@ export function App() {
                       className="gap-1.5 h-7 text-xs"
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {cssBusy ? t("editor.saving") : t("editor.saveCss")}
+                      {cssSaveStates[cssScope] === "saving"
+                        ? t("editor.saving")
+                        : t("editor.saveCss")}
                     </Button>
                     <Button
                       onClick={handleRemoveCSS}
@@ -1764,7 +1873,7 @@ export function App() {
                           [cssScope]: "idle",
                         }));
                       }}
-                      disabled={!hasChanges}
+                      disabled={cssBusy || !hasChanges}
                       variant="secondary"
                       size="sm"
                       className="gap-1.5 h-7 text-xs"
@@ -1775,7 +1884,7 @@ export function App() {
                     {cssScope === "site" && sourceHost === hostname && (
                       <Button
                         onClick={handleResetHost}
-                        disabled={!canApply}
+                        disabled={!canApply || cssBusy}
                         variant="secondary"
                         size="sm"
                         className="gap-1.5 h-7 text-xs"
@@ -1866,6 +1975,7 @@ export function App() {
                       id="auto-enable-all"
                       checked={autoEnableAllSites}
                       onCheckedChange={handleAutoEnableToggle}
+                      disabled={autoEnablePending}
                     />
                   </div>
 

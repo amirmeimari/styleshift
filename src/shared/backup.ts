@@ -16,9 +16,10 @@ import {
   DEFAULT_SETTINGS,
   fontFormatHint,
   isValidFontFormat,
+  normalizeRuleHostname,
   normalizeTypography,
   type CustomFont,
-  type StyleShiftSettings,
+  type StoredHostSettings,
   type TypographySettings,
 } from "./style-core";
 
@@ -46,14 +47,14 @@ export type StyleShiftBackup = {
   exportedAt: string;
   appVersion?: string;
   globals: StyleShiftBackupGlobals;
-  sites: Record<string, StyleShiftSettings>;
+  sites: Record<string, StoredHostSettings>;
   /** Omitted entirely (not []) in settings-only exports. */
   fonts?: BackupFont[];
 };
 
 export type BuildBackupInput = {
   globals: StyleShiftBackupGlobals;
-  sites: Record<string, StyleShiftSettings>;
+  sites: Record<string, StoredHostSettings>;
   fonts?: BackupFont[];
   appVersion?: string;
   now?: Date;
@@ -101,15 +102,29 @@ export function isHostSettingsKey(key: string): boolean {
 }
 
 const MAX_SITES = 5000;
-const MAX_CSS_LENGTH = 100_000; // ~100 KB
 const HOSTNAME_KEY_PATTERN = /^[a-z0-9][a-z0-9.\-_]{0,252}$/i;
+const IPV6_HOST_KEY_PATTERN = /^\[[0-9a-f:.]+\]$/i;
+
+function normalizeHostSettingsKey(key: string): string | null {
+  if (!isHostSettingsKey(key)) return null;
+  const host = normalizeRuleHostname(key);
+  if (HOSTNAME_KEY_PATTERN.test(host)) return host;
+  if (!IPV6_HOST_KEY_PATTERN.test(key)) return null;
+
+  try {
+    // Match the bracketed hostname written by the popup and Add site.
+    return new URL(`http://${key}`).hostname;
+  } catch {
+    return null;
+  }
+}
 
 // isHostSettingsKey alone is a tautology of "not the reserved prefix" - true
 // for any non-__styleshift string, arrays included. This is the actual shape
 // check callers need when they must tell a real per-host record apart from
 // an arbitrary key (e.g. replace-mode cleanup deciding what it owns).
 export function isValidHostSettingsKey(key: string): boolean {
-  return isHostSettingsKey(key) && HOSTNAME_KEY_PATTERN.test(key);
+  return normalizeHostSettingsKey(key) !== null;
 }
 
 function sanitizeStringField(
@@ -132,9 +147,9 @@ function sanitizeBooleanField(value: unknown, fallback: boolean): boolean {
 
 // The ONLY path a parsed "site" object takes on its way into storage. Every
 // field is type-checked and defaulted individually - never `{...raw}`.
-export function sanitizeSettings(raw: unknown): StyleShiftSettings {
+export function sanitizeSettings(raw: unknown): StoredHostSettings {
   const source = (raw && typeof raw === "object" ? raw : {}) as Partial<
-    Record<keyof StyleShiftSettings, unknown>
+    Record<keyof StoredHostSettings, unknown>
   >;
 
   return {
@@ -156,28 +171,34 @@ export function sanitizeSettings(raw: unknown): StyleShiftSettings {
       source.cssEnabled,
       DEFAULT_SETTINGS.cssEnabled,
     ),
-    customCSS: sanitizeStringField(
-      source.customCSS,
-      DEFAULT_SETTINGS.customCSS,
-      MAX_CSS_LENGTH,
-    ),
+    customCSS:
+      typeof source.customCSS === "string"
+        ? source.customCSS
+        : DEFAULT_SETTINGS.customCSS,
     includeSubdomains: sanitizeBooleanField(
       source.includeSubdomains,
       DEFAULT_SETTINGS.includeSubdomains,
     ),
+    ...(source.inheritCSS === true ? { inheritCSS: true } : {}),
   };
 }
 
 const BASE64_PATTERN = /^[A-Za-z0-9+/=]*$/;
-const MAX_FONT_BYTES = 5 * 1024 * 1024; // ~5MB per font
-const MAX_TOTAL_FONT_BYTES = 20 * 1024 * 1024; // ~20MB across the whole import
 
-function sanitizeFonts(raw: unknown[]): {
+function warningIdentifier(value: string): string {
+  const text = value.replace(/[\p{Cc}\p{Bidi_Control}]/gu, "").trim();
+  return text.length > 160 ? `${text.slice(0, 159)}…` : text;
+}
+
+function sanitizeFonts(
+  raw: unknown[],
+  locale: LocaleCode,
+): {
   fonts: BackupFont[];
-  dropped: number;
+  warnings: string[];
 } {
   const fonts: BackupFont[] = [];
-  let totalBytes = 0;
+  const warnings: string[] = [];
   let dropped = 0;
 
   for (const entry of raw) {
@@ -193,32 +214,53 @@ function sanitizeFonts(raw: unknown[]): {
       typeof font.format === "string" ? font.format.toLowerCase() : "";
     const data = typeof font.data === "string" ? font.data : "";
 
-    if (
+    const invalidMetadata =
       !id ||
       !name ||
+      (font.mimeType !== undefined && typeof font.mimeType !== "string");
+    const validFormat = isValidFontFormat(format);
+    if (
+      invalidMetadata ||
+      !validFormat ||
       !data ||
-      !isValidFontFormat(format) ||
-      !BASE64_PATTERN.test(data) ||
-      (font.mimeType !== undefined && typeof font.mimeType !== "string")
+      !BASE64_PATTERN.test(data)
     ) {
-      dropped++;
+      const displayName = warningIdentifier(name);
+      const displayId = warningIdentifier(id);
+      if (displayName || displayId) {
+        const label =
+          displayName && displayId && displayName !== displayId
+            ? `${displayName} (${displayId})`
+            : displayName || displayId;
+        warnings.push(
+          translate(
+            locale,
+            invalidMetadata
+              ? "backup.invalidFontMetadata"
+              : !validFormat
+                ? "backup.invalidFontFormat"
+                : "backup.invalidFontData",
+            { label },
+          ),
+        );
+      } else {
+        dropped++;
+      }
       continue;
     }
 
-    // Every 4 base64 characters encode 3 bytes.
-    const bytes = Math.floor((data.length * 3) / 4);
-    if (bytes > MAX_FONT_BYTES || totalBytes + bytes > MAX_TOTAL_FONT_BYTES) {
-      dropped++;
-      continue;
-    }
-
-    totalBytes += bytes;
+    // Restore the same payloads that uploads can save in chunked local storage.
     // Some browsers leave File.type empty even for decodable fonts.
-    const mimeType = font.mimeType || fontFormatHint(format).mimeType;
+    const mimeType =
+      typeof font.mimeType === "string" && font.mimeType
+        ? font.mimeType
+        : fontFormatHint(format).mimeType;
     fonts.push({ id, name, format, mimeType, data });
   }
 
-  return { fonts, dropped };
+  if (dropped > 0)
+    warnings.push(translate(locale, "backup.droppedFonts", { count: dropped }));
+  return { fonts, warnings };
 }
 
 export type BackupParseResult =
@@ -235,18 +277,32 @@ function sanitizeGlobals(
   globals: StyleShiftBackupGlobals;
   warnings: string[];
 } {
-  const source = (raw && typeof raw === "object" ? raw : {}) as Record<
-    string,
-    unknown
-  >;
   const globals: StyleShiftBackupGlobals = {};
   const warnings: string[] = [];
-
-  if (typeof source.enabled === "boolean") {
-    globals.enabled = source.enabled;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    if (raw !== undefined)
+      warnings.push(
+        translate(locale, "backup.invalidEntry", {
+          label: translate(locale, "tabs.settings"),
+        }),
+      );
+    return { globals, warnings };
   }
-  if (typeof source.autoEnableAllSites === "boolean") {
-    globals.autoEnableAllSites = source.autoEnableAllSites;
+  const source = raw as Record<string, unknown>;
+
+  for (const [field, label] of [
+    ["enabled", "settings.enableStyleShift"],
+    ["autoEnableAllSites", "options.newSites"],
+  ] as const) {
+    const value = source[field];
+    if (typeof value === "boolean") globals[field] = value;
+    else if (value !== undefined) {
+      warnings.push(
+        translate(locale, "backup.invalidEntry", {
+          label: translate(locale, label),
+        }),
+      );
+    }
   }
   if (
     Array.isArray(source.fontStack) &&
@@ -264,13 +320,22 @@ function sanitizeGlobals(
   } else if (source.monoFontStack !== undefined) {
     warnings.push(translate(locale, "backup.invalidMonoFontStack"));
   }
-  for (const field of ["savedTextFontNames", "savedCodeFontNames"] as const) {
+  for (const [field, label] of [
+    ["savedTextFontNames", "options.importSavedTextFonts"],
+    ["savedCodeFontNames", "options.importSavedCodeFonts"],
+  ] as const) {
     const names = source[field];
     if (
       Array.isArray(names) &&
       names.every((name) => typeof name === "string")
     ) {
       globals[field] = names;
+    } else if (names !== undefined) {
+      warnings.push(
+        translate(locale, "backup.invalidEntry", {
+          label: translate(locale, label),
+        }),
+      );
     }
   }
   if (source.typography !== undefined) {
@@ -287,10 +352,7 @@ function sanitizeGlobals(
     warnings.push(translate(locale, "backup.invalidTheme"));
   }
   if (typeof source.globalCSS === "string") {
-    globals.globalCSS =
-      source.globalCSS.length > MAX_CSS_LENGTH
-        ? source.globalCSS.slice(0, MAX_CSS_LENGTH)
-        : source.globalCSS;
+    globals.globalCSS = source.globalCSS;
   } else if (source.globalCSS !== undefined) {
     warnings.push(translate(locale, "backup.invalidGlobalCss"));
   }
@@ -329,25 +391,59 @@ export function parseBackup(
   );
   warnings.push(...globalWarnings);
 
-  const rawSites = (
-    obj.sites && typeof obj.sites === "object" && !Array.isArray(obj.sites)
-      ? obj.sites
-      : {}
-  ) as Record<string, unknown>;
-  const sites: Record<string, StyleShiftSettings> = {};
+  const hasSiteMap =
+    obj.sites && typeof obj.sites === "object" && !Array.isArray(obj.sites);
+  const rawSites = (hasSiteMap ? obj.sites : {}) as Record<string, unknown>;
+  if (!hasSiteMap && obj.sites !== undefined) {
+    warnings.push(
+      translate(locale, "backup.invalidEntry", {
+        label: translate(locale, "options.navSites"),
+      }),
+    );
+  }
+  const sites: Record<string, StoredHostSettings> = {};
+  const sourceKeys = new Map<string, string>();
   let acceptedSites = 0;
   let droppedSites = 0;
 
   for (const [key, value] of Object.entries(rawSites)) {
+    const label = warningIdentifier(key);
     if (acceptedSites >= MAX_SITES) {
-      droppedSites++;
+      if (label)
+        warnings.push(
+          translate(locale, "backup.siteOverLimit", {
+            label,
+            limit: MAX_SITES,
+          }),
+        );
+      else droppedSites++;
       continue;
     }
-    if (!isValidHostSettingsKey(key)) {
-      droppedSites++;
+    const host = normalizeHostSettingsKey(key);
+    if (host === null) {
+      if (label)
+        warnings.push(translate(locale, "backup.invalidSiteKey", { label }));
+      else droppedSites++;
       continue;
     }
-    sites[key] = sanitizeSettings(value);
+    // A legacy dotted key is a fallback when both names occur in a backup.
+    if (key.endsWith(".") && Object.hasOwn(rawSites, host)) {
+      warnings.push(
+        translate(locale, "backup.duplicateSite", { label, kept: host }),
+      );
+      continue;
+    }
+    const previousKey = sourceKeys.get(host);
+    if (previousKey !== undefined) {
+      warnings.push(
+        translate(locale, "backup.duplicateSite", {
+          label: warningIdentifier(previousKey),
+          kept: label,
+        }),
+      );
+    }
+    sites[host] = sanitizeSettings(value);
+    sourceKeys.set(host, key);
     acceptedSites++;
   }
 
@@ -362,13 +458,15 @@ export function parseBackup(
 
   let fonts: BackupFont[] | undefined;
   if (Array.isArray(obj.fonts)) {
-    const sanitized = sanitizeFonts(obj.fonts);
+    const sanitized = sanitizeFonts(obj.fonts, locale);
     fonts = sanitized.fonts;
-    if (sanitized.dropped > 0) {
-      warnings.push(
-        translate(locale, "backup.droppedFonts", { count: sanitized.dropped }),
-      );
-    }
+    for (const warning of sanitized.warnings) warnings.push(warning);
+  } else if (obj.fonts !== undefined) {
+    warnings.push(
+      translate(locale, "backup.invalidEntry", {
+        label: translate(locale, "fonts.customFonts"),
+      }),
+    );
   }
 
   const backup: StyleShiftBackup = {

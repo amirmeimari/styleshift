@@ -3,7 +3,13 @@
 // any source maps so nothing extraneous ships to users or reviewers.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -33,11 +39,18 @@ execFileSync("find", [
 ]);
 
 // 3. Zip dist/ contents at the archive root (manifest.json must be top-level).
-rmSync(releaseDir, { recursive: true, force: true });
 mkdirSync(releaseDir, { recursive: true });
-execFileSync("zip", ["-r", "-X", zipPath, "."], {
-  cwd: resolve(root, "dist"),
-  stdio: "inherit",
-});
+const tempDir = mkdtempSync(resolve(releaseDir, ".styleshift-"));
+const tempZipPath = resolve(tempDir, "extension.zip");
+try {
+  execFileSync("zip", ["-r", "-X", tempZipPath, "."], {
+    cwd: resolve(root, "dist"),
+    stdio: "inherit",
+  });
+  // Replace this version's archive only after zip has completed successfully.
+  renameSync(tempZipPath, zipPath);
+} finally {
+  rmSync(tempDir, { recursive: true, force: true });
+}
 
 console.log(`\nPackaged extension → ${zipPath}`);

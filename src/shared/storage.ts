@@ -17,12 +17,28 @@ import {
   SAVED_CODE_FONT_NAMES_KEY,
   TYPOGRAPHY_KEY,
   hostSettingsCandidates,
+  hostSettingsKeyVariants,
   isPreActivatedHost,
+  normalizeRuleHostname,
   normalizeTypography,
+  type StoredHostSettings,
   type StyleShiftSettings,
   type StyleShiftStorage,
   type TypographySettings,
 } from "./style-core";
+
+export const PREVIEW_TEXT_KEY = "__styleshift_preview_text__";
+export const DEFAULT_PREVIEW_TEXT = "The web, your way.";
+
+export async function readPreviewText(): Promise<string> {
+  const stored = await chrome.storage.local.get(PREVIEW_TEXT_KEY);
+  const text: unknown = stored[PREVIEW_TEXT_KEY];
+  return typeof text === "string" ? text : DEFAULT_PREVIEW_TEXT;
+}
+
+export async function updatePreviewText(text: string): Promise<void> {
+  await chrome.storage.local.set({ [PREVIEW_TEXT_KEY]: text });
+}
 
 export async function readGlobalEnabled(): Promise<boolean> {
   const stored = (await chrome.storage.local.get(GLOBAL_ENABLED_KEY)) as Record<
@@ -169,76 +185,79 @@ export async function updateAutoEnableAllSites(
 
 export type ResolvedHostSettings = {
   settings: StyleShiftSettings;
-  /** Which storage key the settings came from; null when nothing matched. */
+  /** The nearest eligible record, which supplies the site's font state. */
   sourceHost: string | null;
+  /** The eligible record supplying CSS, which can be farther up the chain. */
+  cssSourceHost: string | null;
   /** True when sourceHost is an ancestor of the requested hostname. */
   inherited: boolean;
 };
 
-// Resolution order: (1) the hostname's own record always wins; (2) else walk
-// the candidate chain and let the nearest ancestor that has a record decide -
-// unless that record opted out via `includeSubdomains: false`, in which case
-// resolution stops there rather than reaching past it to a broader ancestor;
-// (3) else DEFAULT_SETTINGS, with fontEnabled resolved from
-// autoEnable/isPreActivatedHost using the *original* hostname in every case,
-// never an ancestor's.
-export async function resolveHostSettings(
+function getStoredHostSettings(stored: StyleShiftStorage, host: string) {
+  for (const key of hostSettingsKeyVariants(host)) {
+    if (Object.hasOwn(stored, key) && stored[key]) return stored[key];
+  }
+  return undefined;
+}
+
+// A full record supplies both font and CSS settings. A font-only record
+// keeps looking for CSS, with any opted-out ancestor still stopping the walk.
+export function resolveStoredHostSettings(
   hostname: string,
-): Promise<ResolvedHostSettings> {
+  stored: StyleShiftStorage,
+  autoEnable: boolean,
+): ResolvedHostSettings {
   const candidates = hostSettingsCandidates(hostname);
-  const autoEnable = await readAutoEnableAllSites();
-  const fallbackFontEnabled = autoEnable || isPreActivatedHost(hostname);
+  const fallbackFontEnabled =
+    autoEnable || isPreActivatedHost(candidates[0] ?? "");
+  let sourceHost: string | null = null;
+  let cssSourceHost: string | null = null;
+  let site: StoredHostSettings | undefined;
+  let css: StoredHostSettings | undefined;
 
-  if (candidates.length === 0) {
-    return {
-      settings: { ...DEFAULT_SETTINGS, fontEnabled: fallbackFontEnabled },
-      sourceHost: null,
-      inherited: false,
-    };
-  }
-
-  const stored = (await chrome.storage.local.get(
-    candidates,
-  )) as StyleShiftStorage;
-  const [primary, ...ancestors] = candidates;
-
-  const own = stored[primary];
-  if (own) {
-    return {
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...own,
-        fontEnabled: own.fontEnabled ?? fallbackFontEnabled,
-      },
-      sourceHost: primary,
-      inherited: false,
-    };
-  }
-
-  for (const ancestor of ancestors) {
-    const record = stored[ancestor];
-    if (!record) {
-      continue;
-    }
-    if (record.includeSubdomains === false) {
+  for (const host of candidates) {
+    const record = getStoredHostSettings(stored, host);
+    if (!record) continue;
+    if (host !== candidates[0] && record.includeSubdomains === false) break;
+    sourceHost ??= host;
+    site ??= record;
+    if (record.inheritCSS !== true) {
+      cssSourceHost = host;
+      css = record;
       break;
     }
-    return {
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...record,
-        fontEnabled: record.fontEnabled ?? fallbackFontEnabled,
-      },
-      sourceHost: ancestor,
-      inherited: true,
-    };
   }
 
   return {
-    settings: { ...DEFAULT_SETTINGS, fontEnabled: fallbackFontEnabled },
-    sourceHost: null,
-    inherited: false,
+    settings: {
+      fontFamily: site?.fontFamily ?? DEFAULT_SETTINGS.fontFamily,
+      monoFontFamily: site?.monoFontFamily ?? DEFAULT_SETTINGS.monoFontFamily,
+      fontEnabled: site?.fontEnabled ?? fallbackFontEnabled,
+      cssEnabled: css?.cssEnabled ?? DEFAULT_SETTINGS.cssEnabled,
+      customCSS: css?.customCSS ?? DEFAULT_SETTINGS.customCSS,
+      includeSubdomains:
+        site?.includeSubdomains ?? DEFAULT_SETTINGS.includeSubdomains,
+    },
+    sourceHost,
+    cssSourceHost,
+    inherited: sourceHost !== null && sourceHost !== candidates[0],
   };
+}
+
+async function readHostSettingsInputs(hostname: string) {
+  return Promise.all([
+    chrome.storage.local.get(
+      hostSettingsCandidates(hostname).flatMap(hostSettingsKeyVariants),
+    ) as Promise<StyleShiftStorage>,
+    readAutoEnableAllSites(),
+  ]);
+}
+
+export async function resolveHostSettings(
+  hostname: string,
+): Promise<ResolvedHostSettings> {
+  const [stored, autoEnable] = await readHostSettingsInputs(hostname);
+  return resolveStoredHostSettings(hostname, stored, autoEnable);
 }
 
 export async function readHostSettings(
@@ -249,14 +268,52 @@ export async function readHostSettings(
 
 export async function updateHostSettings(
   hostname: string,
-  settings: StyleShiftSettings,
+  settings: StoredHostSettings,
 ): Promise<void> {
-  await chrome.storage.local.set({ [hostname]: settings });
+  await chrome.storage.local.set({
+    [normalizeRuleHostname(hostname)]: settings,
+  });
+}
+
+type HostSettingsPatch = Partial<StyleShiftSettings>;
+
+export async function patchHostSettings(
+  hostname: string,
+  change:
+    HostSettingsPatch | ((current: StyleShiftSettings) => HostSettingsPatch),
+): Promise<ResolvedHostSettings> {
+  const host = normalizeRuleHostname(hostname);
+  const [stored, autoEnable] = await readHostSettingsInputs(hostname);
+  const { settings } = resolveStoredHostSettings(hostname, stored, autoEnable);
+  const patch = typeof change === "function" ? change(settings) : change;
+  const own = getStoredHostSettings(stored, host);
+  const next: StoredHostSettings = {
+    ...DEFAULT_SETTINGS,
+    ...(own ?? { inheritCSS: true }),
+    ...patch,
+    fontEnabled: patch.fontEnabled ?? settings.fontEnabled,
+  };
+
+  // Only a CSS edit may replace inherited CSS with a local stylesheet.
+  if (patch.cssEnabled !== undefined || patch.customCSS !== undefined) {
+    next.cssEnabled = patch.cssEnabled ?? settings.cssEnabled;
+    next.customCSS = patch.customCSS ?? settings.customCSS;
+    delete next.inheritCSS;
+  }
+
+  await updateHostSettings(hostname, next);
+  return resolveStoredHostSettings(
+    hostname,
+    { ...stored, [host]: next },
+    autoEnable,
+  );
 }
 
 // Un-customize: drop this host's own record so it inherits again.
 export async function clearHostSettings(hostname: string): Promise<void> {
-  await chrome.storage.local.remove(hostname);
+  await chrome.storage.local.remove(
+    hostSettingsKeyVariants(normalizeRuleHostname(hostname)),
+  );
 }
 
 export async function readTypography(): Promise<TypographySettings> {

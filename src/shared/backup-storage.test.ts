@@ -4,8 +4,17 @@
 // index), and merge mode must leave an untouched host record intact.
 
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyBackup, collectBackup } from "./backup-storage";
-import { buildBackup, parseBackup, type StyleShiftBackup } from "./backup";
+import {
+  applyBackup,
+  collectBackup,
+  planBackupRestore,
+} from "./backup-storage";
+import {
+  buildBackup,
+  parseBackup,
+  serializeBackup,
+  type StyleShiftBackup,
+} from "./backup";
 import {
   CUSTOM_FONT_CHUNK_SIZE,
   CUSTOM_FONT_INDEX_KEY,
@@ -15,7 +24,13 @@ import {
   type StyleShiftSettings,
 } from "./style-core";
 import { updateCustomFont } from "./custom-fonts";
-import { updateGlobalCSS, updateHostSettings } from "./storage";
+import {
+  clearHostSettings,
+  patchHostSettings,
+  readHostSettings,
+  updateGlobalCSS,
+  updateHostSettings,
+} from "./storage";
 import { stubChrome } from "./test-chrome";
 
 const store: Record<string, unknown> = {};
@@ -75,7 +90,105 @@ describe("collectBackup - global CSS", () => {
   });
 });
 
+it("round-trips font-only rules with live CSS inheritance and subdomain boundaries", async () => {
+  await updateHostSettings("example.com", SITE);
+  await patchHostSettings("child.example.com", { fontEnabled: false });
+
+  const json = serializeBackup(await collectBackup(false));
+  const result = parseBackup(json);
+  if (!result.ok) throw new Error(result.error);
+  await chrome.storage.local.remove(Object.keys(store));
+  await applyBackup(result.backup, "replace");
+
+  expect(await readHostSettings("deep.child.example.com")).toMatchObject({
+    fontEnabled: false,
+    customCSS: SITE.customCSS,
+  });
+  await patchHostSettings("example.com", {
+    customCSS: "body { color: blue; }",
+  });
+  await patchHostSettings("child.example.com", { includeSubdomains: false });
+
+  expect(await readHostSettings("child.example.com")).toMatchObject({
+    fontEnabled: false,
+    customCSS: "body { color: blue; }",
+  });
+  expect((await readHostSettings("deep.child.example.com")).customCSS).toBe("");
+  await clearHostSettings("child.example.com");
+  expect(await readHostSettings("deep.child.example.com")).toMatchObject({
+    fontEnabled: true,
+    customCSS: "body { color: blue; }",
+  });
+});
+
+describe("font backup round-trip", () => {
+  it.each([
+    { mode: "merge", count: 1, bytesPerFont: 5 * 1024 * 1024 + 1 },
+    { mode: "replace", count: 5, bytesPerFont: 4 * 1024 * 1024 + 2 },
+  ] as const)(
+    "restores all exported font data in $mode mode",
+    async ({ mode, count, bytesPerFont }) => {
+      const fonts = Array.from({ length: count }, (_, index) => ({
+        id: `font-${index}`,
+        name: `Font ${index}`,
+        format: "ttf",
+        mimeType: "font/ttf",
+        data: `${"QUJD".repeat(bytesPerFont / 3 - 1)}AAA${index}`,
+      }));
+      for (const font of fonts) await updateCustomFont(font);
+
+      const exported = await collectBackup(true);
+      expect(exported.fonts).toHaveLength(count);
+      const parsed = parseBackup(serializeBackup(exported));
+      if (!parsed.ok) throw new Error(parsed.error);
+
+      await chrome.storage.local.remove(Object.keys(store));
+      const report = await applyBackup(parsed.backup, mode);
+
+      expect(report.fontsWritten).toBe(count);
+      expect(parsed.warnings).toEqual([]);
+      const restored = await collectBackup(true);
+      expect(restored.fonts).toHaveLength(count);
+      fonts.forEach((expected, index) => {
+        expect(restored.fonts?.[index]?.id).toBe(expected.id);
+        expect(
+          restored.fonts?.[index]?.data === expected.data,
+          `${expected.id} retained its complete payload`,
+        ).toBe(true);
+      });
+    },
+  );
+});
+
 describe("applyBackup - merge mode", () => {
+  it.each(["global", "per-site"])(
+    "preserves large %s CSS when merging its own export",
+    async (scope) => {
+      const hostname = "example.com";
+      const css = `${"/* retained comment */\n".repeat(4_700)}body { color: rebeccapurple; }`;
+      if (scope === "global") {
+        await updateGlobalCSS(css);
+      } else {
+        await updateHostSettings(hostname, { ...SITE, customCSS: css });
+      }
+
+      const getCSS = (backup: StyleShiftBackup) =>
+        scope === "global"
+          ? backup.globals.globalCSS
+          : backup.sites[hostname]?.customCSS;
+      const exported = await collectBackup(false);
+      expect(getCSS(exported)).toBe(css);
+      const parsed = parseBackup(serializeBackup(exported));
+      if (!parsed.ok) throw new Error(parsed.error);
+      expect(parsed.warnings).toEqual([]);
+
+      await applyBackup(parsed.backup, "merge");
+      const restoredCSS = getCSS(await collectBackup(false));
+      expect(restoredCSS).toHaveLength(css.length);
+      expect(restoredCSS).toBe(css);
+    },
+  );
+
   it("writes the backup's sites without touching an untouched host record", async () => {
     await updateHostSettings("untouched.com", SITE);
 
@@ -158,6 +271,22 @@ describe("applyBackup - merge mode", () => {
 });
 
 describe("applyBackup - replace mode", () => {
+  it("round-trips an exported IPv6 rule and removes stale IPv6 rules", async () => {
+    await updateHostSettings("[::1]", SITE);
+    const backup = await collectBackup(false);
+    expect(backup.sites["[::1]"]).toEqual(SITE);
+
+    const parsed = parseBackup(serializeBackup(backup));
+    if (!parsed.ok) throw new Error(parsed.error);
+    await chrome.storage.local.remove("[::1]");
+    await updateHostSettings("[2001:db8::1]", SITE);
+    await applyBackup(parsed.backup, "replace");
+
+    expect(parsed.warnings).toEqual([]);
+    expect(await readHostSettings("[::1]")).toEqual(SITE);
+    expect(store["[2001:db8::1]"]).toBeUndefined();
+  });
+
   it("removes a site not mentioned in the backup", async () => {
     await updateHostSettings("stale.com", SITE);
 
@@ -172,31 +301,48 @@ describe("applyBackup - replace mode", () => {
     expect(stored).not.toHaveProperty("stale.com");
   });
 
-  it("removes font chunk keys alongside the index when the backup has no fonts", async () => {
-    await updateCustomFont({
-      id: "old-font",
-      name: "Old Font",
-      format: "woff2",
-      mimeType: "font/woff2",
-      data: "AAAA",
-    });
-    const beforeKeys = Object.keys(store).filter((key) =>
-      key.startsWith("__styleshift_custom_font_chunk__"),
-    );
-    expect(beforeKeys.length).toBeGreaterThan(0);
+  it.each([undefined, []] as const)(
+    "previews and removes saved fonts with %j as the backup font list",
+    async (fonts) => {
+      await updateCustomFont({
+        id: "old-font",
+        name: "Old Font",
+        format: "woff2",
+        mimeType: "font/woff2",
+        data: "AAAA",
+      });
+      const beforeKeys = Object.keys(store).filter((key) =>
+        key.startsWith("__styleshift_custom_font_chunk__"),
+      );
+      expect(beforeKeys.length).toBeGreaterThan(0);
 
-    const backup = buildBackup({ globals: {}, sites: {} }); // no fonts
-    await applyBackup(backup, "replace");
+      const backup = buildBackup({
+        globals: {},
+        sites: {},
+        fonts: fonts ? [...fonts] : undefined,
+      });
+      const mergePreview = planBackupRestore(backup, "merge", store).effects;
+      const replacePreview = planBackupRestore(
+        backup,
+        "replace",
+        store,
+      ).effects;
+      expect(mergePreview.removed.fonts).toEqual([]);
+      expect(replacePreview.removed.fonts).toEqual(["Old Font"]);
+      expect((await applyBackup(backup, "replace")).removed).toEqual(
+        replacePreview.removed,
+      );
 
-    const stored = (await chrome.storage.local.get(null)) as Record<
-      string,
-      unknown
-    >;
-    expect(stored).not.toHaveProperty(CUSTOM_FONT_INDEX_KEY);
-    for (const key of beforeKeys) {
-      expect(stored).not.toHaveProperty(key);
-    }
-  });
+      const stored = (await chrome.storage.local.get(null)) as Record<
+        string,
+        unknown
+      >;
+      expect(stored).not.toHaveProperty(CUSTOM_FONT_INDEX_KEY);
+      for (const key of beforeKeys) {
+        expect(stored).not.toHaveProperty(key);
+      }
+    },
+  );
 
   it("replaces the font set entirely: old font's chunks gone, new font's chunks present", async () => {
     await updateCustomFont({

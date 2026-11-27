@@ -68,11 +68,10 @@ describe("sanitizeSettings", () => {
     );
   });
 
-  it("truncates an oversized customCSS instead of rejecting the whole record", () => {
-    const huge = "a".repeat(200_000);
-    const result = sanitizeSettings({ customCSS: huge });
-    expect(result.customCSS.length).toBeLessThan(huge.length);
-    expect(result.customCSS.length).toBe(100_000);
+  it("defaults a non-string customCSS field", () => {
+    expect(sanitizeSettings({ customCSS: 12345 }).customCSS).toBe(
+      DEFAULT_SETTINGS.customCSS,
+    );
   });
 
   it("defaults includeSubdomains to true when absent or non-boolean", () => {
@@ -163,6 +162,52 @@ describe("parseBackup", () => {
     );
   });
 
+  it("canonicalizes IPv6 host keys and drops malformed IPv6 keys", () => {
+    const backup = makeBackup({
+      sites: {
+        "[2001:0DB8:0:0:0:0:0:1]": SITE,
+        "[::ffff:192.0.2.128]": SITE,
+        "[:::1]": SITE,
+        "[::1]:8080": SITE,
+        "[::1]/[::2]": SITE,
+      },
+    });
+
+    const result = parseBackup(serializeBackup(backup));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.backup.sites).toEqual({
+      "[2001:db8::1]": SITE,
+      "[::ffff:c000:280]": SITE,
+    });
+    expect(result.warnings).toEqual([
+      "Site “[:::1]” was dropped because its hostname is invalid.",
+      "Site “[::1]:8080” was dropped because its hostname is invalid.",
+      "Site “[::1]/[::2]” was dropped because its hostname is invalid.",
+    ]);
+  });
+
+  it("canonicalizes old dotted keys and prefers explicit canonical records", () => {
+    const result = parseBackup(
+      serializeBackup(
+        makeBackup({
+          sites: {
+            "localhost.": SITE,
+            "example.com": SITE,
+            "example.com.": { ...SITE, customCSS: "dotted CSS" },
+          },
+        }),
+      ),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.backup.sites).toEqual({
+      localhost: SITE,
+      "example.com": SITE,
+    });
+    expect(result.warnings).toEqual([
+      "Site “example.com.” duplicates “example.com”. The latter entry takes precedence.",
+    ]);
+  });
+
   it("clamps typography through the same normalizeTypography the emit path uses", () => {
     const backup = makeBackup({
       globals: {
@@ -181,7 +226,7 @@ describe("parseBackup", () => {
     expect(result.backup.globals.typography?.lineHeight).toBe(3);
   });
 
-  it("round-trips global CSS and truncates it like customCSS when oversized", () => {
+  it("round-trips global CSS", () => {
     const backup = makeBackup({
       globals: { globalCSS: "html { color: red; }" },
     });
@@ -189,12 +234,6 @@ describe("parseBackup", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.backup.globals.globalCSS).toBe("html { color: red; }");
-
-    const huge = makeBackup({ globals: { globalCSS: "a".repeat(200_000) } });
-    const hugeResult = parseBackup(serializeBackup(huge));
-    expect(hugeResult.ok).toBe(true);
-    if (!hugeResult.ok) return;
-    expect(hugeResult.backup.globals.globalCSS?.length).toBe(100_000);
   });
 
   it("drops a non-string global CSS field with a warning", () => {
@@ -302,7 +341,6 @@ it("does not let MIME fallback bypass other backup validation", () => {
           mimeType: "",
         },
         { ...font, id: "bad-data", data: "invalid!" },
-        { ...font, id: "oversized", data: "AAAA".repeat(1_748_000) },
         { ...font, id: "bad-type", mimeType: null },
         { ...font, id: "" },
       ],
@@ -311,9 +349,35 @@ it("does not let MIME fallback bypass other backup validation", () => {
   if (!result.ok) throw new Error(result.error);
   expect(result.backup.fonts).toEqual([{ ...font, mimeType: "font/woff2" }]);
   expect(result.backup.sites).toEqual({});
-  expect(result.warnings.some((warning) => warning.includes("6 font"))).toBe(
-    true,
+  const invalidFonts = result.warnings.filter((warning) =>
+    warning.startsWith("Font “"),
   );
+  expect(invalidFonts).toHaveLength(5);
+  expect(
+    invalidFonts.some(
+      (warning) =>
+        warning.includes("(unsupported)") &&
+        warning.includes("unsupported format"),
+    ),
+  ).toBe(true);
+});
+
+it("groups anonymous skips and identifies a malformed settings section", () => {
+  const result = parseBackup(
+    JSON.stringify({
+      ...makeBackup(),
+      globals: [],
+      sites: { "": SITE },
+      fonts: [null, {}],
+    }),
+  );
+  if (!result.ok) throw new Error(result.error);
+  expect(result.backup).toMatchObject({ globals: {}, sites: {}, fonts: [] });
+  expect(result.warnings).toEqual([
+    "Settings has an invalid value.",
+    "1 site record(s) had an invalid key or exceeded the 5000-site limit and were dropped.",
+    "2 font(s) were invalid and were dropped.",
+  ]);
 });
 
 it("rejects explicit non-string MIME metadata instead of treating it as missing", () => {
@@ -343,9 +407,12 @@ it("rejects explicit non-string MIME metadata instead of treating it as missing"
     { ...font, format: "woff2", mimeType: "font/woff2" },
     { ...font, id: "empty", format: "woff2", mimeType: "font/woff2" },
   ]);
-  expect(result.warnings).toEqual([
-    "8 font(s) were invalid or exceeded the size limit and were dropped.",
-  ]);
+  expect(result.warnings).toEqual(
+    malformed.map(
+      (_, index) =>
+        `Font “Review Font (malformed-${index})” has missing or invalid metadata.`,
+    ),
+  );
 });
 
 it("keeps rejecting malformed payloads when MIME metadata is absent", () => {
@@ -377,36 +444,10 @@ it("keeps rejecting malformed payloads when MIME metadata is absent", () => {
   expect(result.backup.fonts).toEqual([
     { ...font, data: "AAEC", mimeType: "font/woff" },
   ]);
-  expect(result.warnings).toEqual([
-    "8 font(s) were invalid or exceeded the size limit and were dropped.",
-  ]);
-});
-
-it("counts MIME-fallback fonts toward the aggregate size limit and retains later fitting peers", () => {
-  // Four payloads just below 5 MiB leave eight bytes in the 20 MiB budget.
-  const data = "AAAA".repeat(1_747_626);
-  const font = { name: "Review Font", format: "ttf", data };
-  const largeFonts = Array.from({ length: 4 }, (_, index) => ({
-    ...font,
-    id: `large-${index}`,
-    ...(index % 2 ? { mimeType: "" } : {}),
-  }));
-  const result = parseBackup(
-    JSON.stringify({
-      ...makeBackup(),
-      fonts: [
-        ...largeFonts,
-        { ...font, id: "over-total", data: "AAAA".repeat(3) },
-        { ...font, id: "fits-after-drop", data: "AAEC" },
-      ],
-    }),
+  expect(result.warnings).toEqual(
+    malformed.map(
+      (_, index) =>
+        `Font “Review Font (malformed-${index})” has missing or invalid font data.`,
+    ),
   );
-  if (!result.ok) throw new Error(result.error);
-  expect(result.backup.fonts).toEqual([
-    ...largeFonts.map((entry) => ({ ...entry, mimeType: "font/ttf" })),
-    { ...font, id: "fits-after-drop", data: "AAEC", mimeType: "font/ttf" },
-  ]);
-  expect(result.warnings).toEqual([
-    "1 font(s) were invalid or exceeded the size limit and were dropped.",
-  ]);
 });

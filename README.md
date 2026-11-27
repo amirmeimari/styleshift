@@ -55,9 +55,11 @@ Then load the extension in Chrome:
 
 The popup has three tabs: **Fonts** for the shared ordered font pairing, code font and typography; **CSS** for separate This site / All sites drafts; and **Library** for bundled and uploaded fonts. The gear opens preferences and management links. Manage sites opens the options page, whose sidebar contains Sites, Global CSS, Font library, Settings and About.
 
-The secondary font supplies glyphs missing from the primary; fonts are not routed by language. Font and typography edits save automatically. CSS uses an explicit Save button; drafts survive tab/scope navigation while the popup remains open. Closing the popup ends unsaved drafts. The full editor opens the last saved stylesheet and warns when a popup draft is unsaved.
+The secondary font supplies glyphs missing from the primary; fonts are not routed by language. Font and typography edits save automatically. CSS uses an explicit Save button. Drafts survive tab and scope navigation in the popup. **Open in a full-size editor** carries unsaved changes for both scopes into Options, where you can switch between Sites and Global CSS before saving or resetting each draft. The site draft stays with its original hostname. Closing the popup without opening the full editor ends its unsaved drafts.
 
-Site font, site CSS and master StyleShift switches have distinct scopes. A site's own settings override inherited settings; resetting a site restores inheritance. The font stack and code font remain shared across enabled sites. Minimum font size is Chrome's browser-wide setting.
+Site font, site CSS and master StyleShift switches have distinct scopes. A site's own settings override inherited settings; resetting a site restores inheritance. The font stack and code font remain shared across enabled sites. Chrome's browser-wide minimum font size stays active when the StyleShift master switch is off.
+
+StyleShift applies saved fonts, typography, and CSS to the main page and iframes that share its origin, including `about:blank`, `srcdoc`, and `blob:` documents. Cross-origin and opaque iframes retain their own styles.
 
 <div align="center">
   <img src="docs/store/v2.0.3/screenshot-02-1280x800.jpg" width="700" alt="StyleShift Fonts tab pairing Inter with Vazirmatn and previewing English and Persian text" />
@@ -95,6 +97,21 @@ npm run lint     # ESLint
 npm run format   # Prettier
 ```
 
+Run `npm run test:smoke` to build `dist/` and test the unpacked extension in
+headless Chrome. The smoke test requires a recent desktop Chrome with the
+`Extensions.loadUnpacked` and `Extensions.triggerAction` DevTools commands
+(verified with Chrome 158) and OpenSSL with `req -addext` support. Set
+`CHROME_BIN` to the full executable path to use a specific installation.
+
+The run opens and dismisses the real action popup, checks that the latest
+preview edit survives reopening, and exports and restores a settings file
+through the options UI. It checks computed colors, font family, and line height
+for overlapping Google and Gmail rules using local HTTPS fixtures. It also
+checks live changes, bundled font loading, and master-switch behavior across
+same-origin, cross-origin, and sandboxed frames. Chrome uses a temporary
+profile, download directory, and loopback certificate for each run. The smoke
+test is separate from `npm test`.
+
 See [PRIVACY.md](PRIVACY.md) for the privacy policy — no data leaves your
 device.
 
@@ -131,15 +148,16 @@ Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
 
 ### Bundled fonts
 
-The fonts in `public/fonts/library` and `public/fonts/ui` are redistributed
-under their own licenses, not StyleShift's:
+The bundled fonts are licensed under the SIL Open Font License 1.1. The
+extension ZIP includes each copyright notice and license alongside the font files.
 
-| Font | License |
-| --- | --- |
-| JetBrains Mono | SIL OFL 1.1 — [`JetBrainsMono-OFL.txt`](public/fonts/library/JetBrainsMono-OFL.txt) |
-| Inter, Lato, Open Sans, Poppins | SIL OFL 1.1 |
-| Roboto | Apache License 2.0 |
-| Nunito Sans, Vazirmatn | SIL OFL 1.1 |
-
-Only JetBrains Mono currently ships its license text alongside the font files;
-the others should get the same treatment before the next store release.
+| Font | Bundled version | Packaged notice | Upstream source |
+| --- | --- | --- | --- |
+| Inter | 4.001 | [Inter-OFL.txt](public/fonts/library/Inter-OFL.txt) | [Inter license](https://github.com/rsms/inter/blob/66647c0bbbe41a850d79d9c76fb13add3378940f/LICENSE.txt) |
+| JetBrains Mono | 2.304 | [JetBrainsMono-OFL.txt](public/fonts/library/JetBrainsMono-OFL.txt) | [JetBrains Mono license](https://github.com/JetBrains/JetBrainsMono/blob/v2.304/OFL.txt) |
+| Lato | 1.104 | [Lato-OFL.txt](public/fonts/library/Lato-OFL.txt) | [Version 1.104 notice](https://github.com/google/fonts/blob/90abd17b4f97671435798b6147b698aa9087612f/ofl/lato/FONTLOG.txt), [OFL text](https://github.com/google/fonts/blob/90abd17b4f97671435798b6147b698aa9087612f/ofl/lato/OFL.txt) |
+| Nunito Sans | 3.101 | [NunitoSans-OFL.txt](public/fonts/ui/NunitoSans-OFL.txt) | [Nunito Sans license](https://github.com/googlefonts/NunitoSans/blob/058bd7a2f33d6ad5ef1df985b3db403622016a8c/OFL.txt) |
+| Open Sans | 3.003 | [OpenSans-OFL.txt](public/fonts/library/OpenSans-OFL.txt) | [Open Sans license](https://github.com/googlefonts/opensans/blob/bd7e37632246368c60fdcbd374dbf9bad11969b6/OFL.txt) |
+| Poppins | 4.004 | [Poppins-OFL.txt](public/fonts/library/Poppins-OFL.txt) | [Google Fonts Poppins license](https://github.com/google/fonts/blob/7dc16b7de42db624b902f2292b68ed9e489e5053/ofl/poppins/OFL.txt) |
+| Roboto | 3.015 | [Roboto-OFL.txt](public/fonts/library/Roboto-OFL.txt) | [Roboto Classic v3.015 license](https://github.com/googlefonts/roboto-3-classic/blob/91d5d3e5b81efa04a77925cc609fdcdd7ee663d1/OFL.txt) |
+| Vazirmatn | 33.003 | [Vazirmatn-OFL.txt](public/fonts/ui/Vazirmatn-OFL.txt) | [Vazirmatn license](https://github.com/rastikerdar/vazirmatn/blob/14f8686945b97ac535bdb144a7c3794431d894d2/OFL.txt) |

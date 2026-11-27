@@ -90,20 +90,25 @@ export const DEFAULT_MONO_FONT = "JetBrains Mono";
 
 export const BUILTIN_FONTS_STYLE_ID = "styleshift-builtin-fonts";
 
-// Builds @font-face rules for every bundled font. `resolveUrl` maps a packaged
+// Builds @font-face rules for the requested fonts. `resolveUrl` maps a packaged
 // path (e.g. "fonts/library/inter-400.woff2") to a loadable URL - pass
 // chrome.runtime.getURL so the rules resolve to the extension origin.
-export function builtinFontFaces(resolveUrl: (path: string) => string): string {
-  return BUILTIN_FONTS.flatMap((font) =>
-    font.files.map(
-      ({ weight, file }) =>
-        `@font-face {
+export function builtinFontFaces(
+  resolveUrl: (path: string) => string,
+  fonts: readonly BuiltinFont[],
+): string {
+  return fonts
+    .flatMap((font) =>
+      font.files.map(
+        ({ weight, file }) =>
+          `@font-face {
   font-family: '${font.name}';
   font-weight: ${weight};
   font-style: normal;
   font-display: swap;
   src: url('${resolveUrl(`fonts/library/${file}`)}') format('woff2');
 }`,
-    ),
-  ).join("\n\n");
+      ),
+    )
+    .join("\n\n");
 }

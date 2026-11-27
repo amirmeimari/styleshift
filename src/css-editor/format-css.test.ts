@@ -14,6 +14,17 @@ describe("formatCSS", () => {
     );
   });
 
+  it.each(["#test/**/.sample", "#test/**/ .sample"])(
+    "preserves selector spacing around comments in %s",
+    (selector) => {
+      const formatted = `/* Sample */\n${selector}{\n  color:red;\n}\n`;
+      expect(formatCSS(`/* Sample */\n${selector}{color:red;}`)).toBe(
+        formatted,
+      );
+      expect(formatCSS(formatted)).toBe(formatted);
+    },
+  );
+
   it("does not split semicolons inside parentheses", () => {
     const out = formatCSS("a{background:url(data:image/svg;base64,xyz);}");
     expect(out).toContain("background:url(data:image/svg;base64,xyz);");
