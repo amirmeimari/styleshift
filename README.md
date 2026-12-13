@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/store/v2.0.3/screenshot-01-1280x800.jpg" width="700" alt="StyleShift banner showing three ways to style the same page and highlighting support for 11 interface languages" />
+  <img src="docs/store/v2.1.1/screenshot-01-1280x800.jpg" width="700" alt="StyleShift banner showing three ways to style the same page and highlighting support for 14 interface languages" />
 </div>
 
 <hr />
