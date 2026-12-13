@@ -1,0 +1,8 @@
+{
+  "extensionDescription": {
+    "message": "Łącz czcionki główne i zapasowe na wielojęzycznych stronach. Dostosuj typografię i CSS dzięki lokalnym czcionkom."
+  },
+  "toggleFontCommand": {
+    "message": "Włącz lub wyłącz czcionki StyleShift dla bieżącej witryny"
+  }
+}

@@ -202,6 +202,17 @@ export function installChromeMock(): void {
       onMessage: { addListener: () => {}, removeListener: () => {} },
       onInstalled: { addListener: () => {} },
     },
+    // ?access=withheld previews the popup's "allow on all sites" notice.
+    permissions: {
+      async contains() {
+        return params.get("access") !== "withheld";
+      },
+      async request() {
+        return true;
+      },
+      onAdded: { addListener: () => {}, removeListener: () => {} },
+      onRemoved: { addListener: () => {}, removeListener: () => {} },
+    },
     fontSettings: {
       async setMinimumFontSize() {},
       async clearMinimumFontSize() {},

@@ -30,7 +30,7 @@
 - **Keyboard shortcut** ⌨️ — toggle fonts for the current site without opening the popup (`Alt+Shift+S` by default).
 - **Separate controls** — the popup header toggles fonts for the current site. Settings contains the master StyleShift switch, while the CSS view keeps its own site/global CSS controls.
 - **Dark mode** 🌓 — follows the OS by default, with a Light/Dark/System override in Settings.
-- **Localized UI** 🌍 — the popup and options page support English, Spanish, French, German, Brazilian Portuguese, Arabic, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, Korean, and Persian, including RTL layouts. StyleShift follows Chrome’s display language where supported, falls back to English, and remembers a language chosen in Settings.
+- **Localized UI** 🌍 — the popup and options page support English, Spanish, French, German, Brazilian Portuguese, Polish, Russian, Greek, Arabic, Simplified Chinese, Traditional Chinese (Taiwan), Japanese, Korean, and Persian, including RTL layouts. StyleShift follows Chrome’s display language where supported, falls back to English, and remembers a language chosen in Settings.
 - **Fully offline** 🔒 — all fonts and icons are bundled or user-supplied; the extension makes no network requests at all.
 
 ## Install

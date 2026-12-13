@@ -52,3 +52,26 @@ export async function requestReinject(
     }
   }
 }
+
+// Chrome lets users (or a new profile's defaults) set Site access to "On click"
+// or "On specific sites", which withholds the manifest's <all_urls> host
+// permission: content scripts then stop auto-running and Chrome asks for a
+// reload on every site. Missing chrome.permissions (tests, odd hosts) means we
+// can't tell, so assume access rather than nag.
+const ALL_SITES: chrome.permissions.Permissions = { origins: ["<all_urls>"] };
+
+export async function hasAllSitesAccess(): Promise<boolean> {
+  if (typeof chrome === "undefined" || !chrome.permissions?.contains) {
+    return true;
+  }
+  try {
+    return await chrome.permissions.contains(ALL_SITES);
+  } catch {
+    return true;
+  }
+}
+
+// Must be called straight from a click handler (needs a user gesture).
+export function requestAllSitesAccess(): Promise<boolean> {
+  return chrome.permissions.request(ALL_SITES);
+}

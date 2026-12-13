@@ -68,6 +68,7 @@ import {
   customFontFaces,
   getActiveTab,
   getHostname,
+  hasAllSitesAccess,
   hostMatchesPreset,
   isInjectableUrl,
   patchHostSettings,
@@ -81,6 +82,7 @@ import {
   readPreviewText,
   readSavedFontNames,
   readTypography,
+  requestAllSitesAccess,
   requestReinject,
   resolveHostSettings,
   serializeFontStack,
@@ -224,6 +226,7 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [actionError, setActionError] = useState(false);
+  const [siteAccess, setSiteAccess] = useState(true);
   const [fontFamily, setFontFamily] = useState(DEFAULT_SETTINGS.fontFamily);
   const [fontStack, setFontStack] = useState<string[]>([]);
   const [savedTextFontNames, setSavedTextFontNames] = useState<string[]>([]);
@@ -345,6 +348,32 @@ export function App() {
     () => Boolean(hostname) && globalEnabled,
     [globalEnabled, hostname],
   );
+
+  useEffect(() => {
+    const refresh = () => {
+      void hasAllSitesAccess().then(setSiteAccess);
+    };
+    refresh();
+    const events = globalThis.chrome?.permissions;
+    events?.onAdded?.addListener(refresh);
+    events?.onRemoved?.addListener(refresh);
+    return () => {
+      events?.onAdded?.removeListener(refresh);
+      events?.onRemoved?.removeListener(refresh);
+    };
+  }, []);
+
+  async function handleAllowAllSites() {
+    try {
+      if (!(await requestAllSitesAccess())) return;
+      setSiteAccess(true);
+      // Inject into the open tab now so the user doesn't have to reload it.
+      const tab = await getActiveTab();
+      await requestReinject(tab.id);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -1116,6 +1145,24 @@ export function App() {
               tabIndex={0}
               className="relative min-h-[260px] bg-background p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
+              {!siteAccess && (
+                <div
+                  role="status"
+                  className="mb-3 space-y-2 rounded-md border border-border bg-muted/50 p-3 text-xs"
+                >
+                  <p className="font-semibold">{t("popup.siteAccessTitle")}</p>
+                  <p className="text-muted-foreground">
+                    {t("popup.siteAccessBody")}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleAllowAllSites()}
+                  >
+                    {t("popup.siteAccessAllow")}
+                  </Button>
+                </div>
+              )}
               {actionError && (
                 <p role="alert" className="mb-3 text-xs text-destructive">
                   {t("settings.saveError")}

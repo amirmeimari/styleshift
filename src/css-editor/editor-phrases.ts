@@ -13,6 +13,9 @@ const translations = {
     "zh-TW": "跳至指定行",
     ja: "行へ移動",
     ko: "줄로 이동",
+    el: "Μετάβαση στη γραμμή",
+    pl: "Przejdź do wiersza",
+    ru: "Перейти к строке",
   },
   go: {
     es: "Ir",
@@ -25,6 +28,9 @@ const translations = {
     "zh-TW": "前往",
     ja: "移動",
     ko: "이동",
+    el: "Μετάβαση",
+    pl: "Przejdź",
+    ru: "Перейти",
   },
   Find: {
     es: "Buscar",
@@ -37,6 +43,9 @@ const translations = {
     "zh-TW": "尋找",
     ja: "検索",
     ko: "찾기",
+    el: "Εύρεση",
+    pl: "Znajdź",
+    ru: "Найти",
   },
   Replace: {
     es: "Reemplazar",
@@ -49,6 +58,9 @@ const translations = {
     "zh-TW": "取代",
     ja: "置換",
     ko: "바꾸기",
+    el: "Αντικατάσταση",
+    pl: "Zamień",
+    ru: "Заменить",
   },
   next: {
     es: "Siguiente",
@@ -61,6 +73,9 @@ const translations = {
     "zh-TW": "下一個",
     ja: "次へ",
     ko: "다음",
+    el: "Επόμενο",
+    pl: "Następne",
+    ru: "Далее",
   },
   previous: {
     es: "Anterior",
@@ -73,6 +88,9 @@ const translations = {
     "zh-TW": "上一個",
     ja: "前へ",
     ko: "이전",
+    el: "Προηγούμενο",
+    pl: "Poprzednie",
+    ru: "Назад",
   },
   all: {
     es: "Seleccionar todo",
@@ -85,6 +103,9 @@ const translations = {
     "zh-TW": "全選",
     ja: "すべて選択",
     ko: "모두 선택",
+    el: "Επιλογή όλων",
+    pl: "Zaznacz wszystko",
+    ru: "Выбрать все",
   },
   "match case": {
     es: "Distinguir mayúsculas",
@@ -97,6 +118,9 @@ const translations = {
     "zh-TW": "區分大小寫",
     ja: "大文字と小文字を区別",
     ko: "대소문자 구분",
+    el: "Διάκριση πεζών-κεφαλαίων",
+    pl: "Uwzględniaj wielkość liter",
+    ru: "Учитывать регистр",
   },
   regexp: {
     es: "Expresión regular",
@@ -109,6 +133,9 @@ const translations = {
     "zh-TW": "規則運算式",
     ja: "正規表現",
     ko: "정규 표현식",
+    el: "Κανονική έκφραση",
+    pl: "Wyrażenie regularne",
+    ru: "Регулярное выражение",
   },
   "by word": {
     es: "Palabra completa",
@@ -121,6 +148,9 @@ const translations = {
     "zh-TW": "全字相符",
     ja: "単語単位で検索",
     ko: "단어 단위",
+    el: "Ολόκληρη λέξη",
+    pl: "Całe wyrazy",
+    ru: "Слово целиком",
   },
   replace: {
     es: "Reemplazar",
@@ -133,6 +163,9 @@ const translations = {
     "zh-TW": "取代",
     ja: "置換",
     ko: "바꾸기",
+    el: "Αντικατάσταση",
+    pl: "Zamień",
+    ru: "Заменить",
   },
   "replace all": {
     es: "Reemplazar todo",
@@ -145,6 +178,9 @@ const translations = {
     "zh-TW": "全部取代",
     ja: "すべて置換",
     ko: "모두 바꾸기",
+    el: "Αντικατάσταση όλων",
+    pl: "Zamień wszystko",
+    ru: "Заменить все",
   },
   close: {
     es: "Cerrar",
@@ -157,6 +193,9 @@ const translations = {
     "zh-TW": "關閉",
     ja: "閉じる",
     ko: "닫기",
+    el: "Κλείσιμο",
+    pl: "Zamknij",
+    ru: "Закрыть",
   },
   "replaced match on line $": {
     es: "Se reemplazó la coincidencia en la línea $",
@@ -169,6 +208,9 @@ const translations = {
     "zh-TW": "已取代第 $ 行的相符項目",
     ja: "$ 行目の一致箇所を置換しました",
     ko: "$줄의 일치 항목을 바꿨습니다",
+    el: "Αντικαταστάθηκε η αντιστοιχία στη γραμμή $",
+    pl: "Zamieniono dopasowanie w wierszu $",
+    ru: "Совпадение заменено в строке $",
   },
   "replaced $ matches": {
     es: "Coincidencias reemplazadas: $",
@@ -181,6 +223,9 @@ const translations = {
     "zh-TW": "已取代 $ 個相符項目",
     ja: "$ 件の一致箇所を置換しました",
     ko: "일치 항목 $개를 바꿨습니다",
+    el: "Αντικαταστάθηκαν αντιστοιχίες: $",
+    pl: "Zamieniono dopasowania: $",
+    ru: "Заменено совпадений: $",
   },
   "current match": {
     es: "Coincidencia actual",
@@ -193,6 +238,9 @@ const translations = {
     "zh-TW": "目前的相符項目",
     ja: "現在の一致箇所",
     ko: "현재 일치 항목",
+    el: "Τρέχουσα αντιστοιχία",
+    pl: "Bieżące dopasowanie",
+    ru: "Текущее совпадение",
   },
   "on line": {
     es: "en la línea",
@@ -205,6 +253,9 @@ const translations = {
     "zh-TW": "所在行",
     ja: "行番号",
     ko: "줄 번호",
+    el: "στη γραμμή",
+    pl: "w wierszu",
+    ru: "в строке",
   },
   Diagnostics: {
     es: "Diagnósticos",
@@ -217,6 +268,9 @@ const translations = {
     "zh-TW": "錯誤與警告",
     ja: "診断",
     ko: "진단",
+    el: "Διαγνωστικά",
+    pl: "Diagnostyka",
+    ru: "Диагностика",
   },
   "No diagnostics": {
     es: "No hay diagnósticos",
@@ -229,6 +283,9 @@ const translations = {
     "zh-TW": "沒有錯誤或警告",
     ja: "エラーや警告はありません",
     ko: "오류나 경고가 없습니다",
+    el: "Δεν υπάρχουν σφάλματα ή προειδοποιήσεις",
+    pl: "Brak błędów i ostrzeżeń",
+    ru: "Нет ошибок и предупреждений",
   },
   Completions: {
     es: "Sugerencias",
@@ -241,6 +298,9 @@ const translations = {
     "zh-TW": "自動完成建議",
     ja: "補完候補",
     ko: "자동 완성 제안",
+    el: "Προτάσεις συμπλήρωσης",
+    pl: "Podpowiedzi",
+    ru: "Подсказки автодополнения",
   },
   "Control character": {
     es: "Carácter de control",
@@ -253,6 +313,9 @@ const translations = {
     "zh-TW": "控制字元",
     ja: "制御文字",
     ko: "제어 문자",
+    el: "Χαρακτήρας ελέγχου",
+    pl: "Znak sterujący",
+    ru: "Управляющий символ",
   },
   "Selection deleted": {
     es: "Selección eliminada",
@@ -265,6 +328,9 @@ const translations = {
     "zh-TW": "已刪除選取的文字",
     ja: "選択したテキストを削除しました",
     ko: "선택한 텍스트를 삭제했습니다",
+    el: "Η επιλογή διαγράφηκε",
+    pl: "Usunięto zaznaczenie",
+    ru: "Выделенный фрагмент удалён",
   },
   "Unterminated comment - this /* is never closed with */.": {
     es: "Comentario sin cerrar. Cierra /* con */.",
@@ -277,6 +343,9 @@ const translations = {
     "zh-TW": "註解未結束。請用 */ 結束 /*。",
     ja: "コメントが閉じられていません。/* を */ で閉じてください。",
     ko: "주석이 닫히지 않았습니다. /*를 */로 닫으세요.",
+    el: "Μη κλεισμένο σχόλιο. Κλείστε το /* με */.",
+    pl: "Niezamknięty komentarz. Zamknij /* za pomocą */.",
+    ru: "Незакрытый комментарий. Закройте /* с помощью */.",
   },
   "Unterminated string - this quote is never closed.": {
     es: "Cadena sin cerrar. Falta la comilla de cierre.",
@@ -289,6 +358,9 @@ const translations = {
     "zh-TW": "字串未結束。請加上結尾的引號。",
     ja: "文字列が閉じられていません。閉じ引用符を追加してください。",
     ko: "문자열이 닫히지 않았습니다. 닫는 따옴표를 추가하세요.",
+    el: "Μη κλεισμένη συμβολοσειρά. Προσθέστε το τελικό εισαγωγικό.",
+    pl: "Niezamknięty ciąg znaków. Dodaj zamykający cudzysłów.",
+    ru: "Незакрытая строка. Добавьте закрывающую кавычку.",
   },
   "Unexpected } - there is no open block to close.": {
     es: "Llave } inesperada. No hay ningún bloque abierto que cerrar.",
@@ -301,6 +373,9 @@ const translations = {
     "zh-TW": "多餘的 }，沒有對應的區塊可關閉。",
     ja: "余分な } があります。対応するブロックが開かれていません。",
     ko: "불필요한 }가 있습니다. 닫을 블록이 없습니다.",
+    el: "Μη αναμενόμενο }. Δεν υπάρχει ανοιχτό μπλοκ για κλείσιμο.",
+    pl: "Nieoczekiwany znak }. Brak otwartego bloku do zamknięcia.",
+    ru: "Лишняя скобка }. Нет открытого блока, который можно закрыть.",
   },
   "Unclosed block - this { is never closed, so the rules after it are ignored.":
     {
@@ -316,6 +391,9 @@ const translations = {
         "區塊未結束。請加上對應的 } 來結束這個 {，否則後續規則會被忽略。",
       ja: "ブロックが閉じられていません。この { に対応する } がないため、後続のルールは無視されます。",
       ko: "블록이 닫히지 않았습니다. 이 {에 대응하는 }가 없으므로 이후 규칙은 무시됩니다.",
+      el: "Μη κλεισμένο μπλοκ. Αυτό το { δεν κλείνει με }, οπότε οι επόμενοι κανόνες αγνοούνται.",
+      pl: "Niezamknięty blok. Ten znak { nie ma zamykającego }, więc kolejne reguły zostaną pominięte.",
+      ru: "Незакрытый блок. Эта скобка { не закрыта с помощью }, поэтому следующие правила будут проигнорированы.",
     },
   "Missing semicolon - without it the browser discards this declaration and the next one.":
     {
@@ -330,6 +408,9 @@ const translations = {
       "zh-TW": "缺少分號。瀏覽器會忽略這個宣告和下一個宣告。",
       ja: "セミコロンがありません。ブラウザーはこの宣言と次の宣言を無視します。",
       ko: "세미콜론이 없습니다. 브라우저에서 이 선언과 다음 선언을 무시합니다.",
+      el: "Λείπει το ελληνικό ερωτηματικό (;). Χωρίς αυτό, το πρόγραμμα περιήγησης αγνοεί αυτή τη δήλωση και την επόμενη.",
+      pl: "Brak średnika. Bez niego przeglądarka zignoruje tę i następną deklarację.",
+      ru: "Отсутствует точка с запятой. Без неё браузер проигнорирует это и следующее объявление.",
     },
 } satisfies Record<string, Record<Exclude<LocaleCode, "en">, string>>;
 

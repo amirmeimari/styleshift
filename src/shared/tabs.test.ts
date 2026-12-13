@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getActiveTab } from "./tabs";
+import { getActiveTab, hasAllSitesAccess } from "./tabs";
 
 function stubActiveTab(url: string) {
   vi.stubGlobal("chrome", {
@@ -34,5 +34,29 @@ describe("getActiveTab", () => {
     await expect(
       getActiveTab({ allowRestricted: true }),
     ).resolves.toMatchObject({ id: 7, url: "chrome://settings/" });
+  });
+});
+
+describe("hasAllSitesAccess", () => {
+  it("reports withheld site access", async () => {
+    const contains = vi.fn().mockResolvedValue(false);
+    vi.stubGlobal("chrome", { permissions: { contains } });
+
+    await expect(hasAllSitesAccess()).resolves.toBe(false);
+    expect(contains).toHaveBeenCalledWith({ origins: ["<all_urls>"] });
+  });
+
+  it("reports granted site access", async () => {
+    vi.stubGlobal("chrome", {
+      permissions: { contains: vi.fn().mockResolvedValue(true) },
+    });
+
+    await expect(hasAllSitesAccess()).resolves.toBe(true);
+  });
+
+  it("assumes access when the permissions API is unavailable", async () => {
+    vi.stubGlobal("chrome", {});
+
+    await expect(hasAllSitesAccess()).resolves.toBe(true);
   });
 });

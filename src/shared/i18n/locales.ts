@@ -7,6 +7,9 @@ export type LocaleCode =
   | "fr"
   | "de"
   | "pt-BR"
+  | "pl"
+  | "ru"
+  | "el"
   | "ar"
   | "zh"
   | "zh-TW"
@@ -27,6 +30,9 @@ export const LOCALES: Locale[] = [
   { code: "fr", nativeName: "Français", dir: "ltr" },
   { code: "de", nativeName: "Deutsch", dir: "ltr" },
   { code: "pt-BR", nativeName: "Português (Brasil)", dir: "ltr" },
+  { code: "pl", nativeName: "Polski", dir: "ltr" },
+  { code: "ru", nativeName: "Русский", dir: "ltr" },
+  { code: "el", nativeName: "Ελληνικά", dir: "ltr" },
   { code: "ar", nativeName: "العربية", dir: "rtl" },
   { code: "zh", nativeName: "简体中文", dir: "ltr" },
   { code: "zh-TW", nativeName: "繁體中文（台灣）", dir: "ltr" },

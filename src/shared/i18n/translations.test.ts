@@ -6,6 +6,9 @@ describe("translate", () => {
   it("returns the message for the requested locale", () => {
     expect(translate("es", "common.close")).toBe("Cerrar");
     expect(translate("fa", "common.save")).toBe("ذخیره");
+    expect(translate("el", "common.close")).toBe("Κλείσιμο");
+    expect(translate("pl", "common.save")).toBe("Zapisz");
+    expect(translate("ru", "common.save")).toBe("Сохранить");
   });
 
   it("interpolates {vars}", () => {

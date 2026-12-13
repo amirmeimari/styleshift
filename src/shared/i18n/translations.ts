@@ -39,6 +39,9 @@ export const translations: Translations = {
     "zh-TW": "調整 {font} 的順序",
     ja: "{font} の順序を変更",
     ko: "{font} 순서 변경",
+    el: "Αναδιάταξη {font}",
+    pl: "Zmień kolejność {font}",
+    ru: "Изменить порядок {font}",
   },
   "popup.reorderInstructions": {
     en: "Drag to reorder. Or press Space or Enter, use Up/Down (Home/End), then Space or Enter to save. Escape cancels.",
@@ -54,6 +57,9 @@ export const translations: Translations = {
       "拖曳即可調整順序。也可按空白鍵或 Enter，再用上下方向鍵（或 Home、End）移動。按空白鍵或 Enter 確認，按 Esc 取消。",
     ja: "ドラッグして並べ替えます。キーボードでは Space または Enter を押し、上下の矢印キー（または Home、End）で移動し、Space または Enter で確定します。Esc でキャンセルします。",
     ko: "드래그하여 순서를 바꾸세요. 키보드에서는 스페이스바 또는 Enter를 누르고 위아래 방향키(또는 Home, End)로 이동한 뒤 스페이스바 또는 Enter로 확정하세요. Esc를 누르면 취소됩니다.",
+    el: "Σύρετε για αναδιάταξη. Ή πατήστε Space ή Enter, χρησιμοποιήστε τα βέλη Πάνω/Κάτω (Home/End) και πατήστε ξανά Space ή Enter για αποθήκευση. Το Escape ακυρώνει.",
+    pl: "Przeciągnij, aby zmienić kolejność. Możesz też nacisnąć Spację lub Enter, użyć strzałek w górę/w dół (Home/End), a następnie nacisnąć Spację lub Enter, aby zapisać. Escape anuluje.",
+    ru: "Перетащите для изменения порядка. Либо нажмите Пробел или Enter, выберите позицию стрелками Вверх/Вниз (Home/End) и снова нажмите Пробел или Enter для сохранения. Escape отменяет.",
   },
   "popup.reorderPosition": {
     en: "{font}: position {position} of {count}. Space or Enter saves; Escape cancels.",
@@ -69,6 +75,9 @@ export const translations: Translations = {
       "{font}：第 {position} 項，共 {count} 項。按空白鍵或 Enter 確認，按 Esc 取消。",
     ja: "{font}：全 {count} 件中 {position} 番目。Space または Enter で確定し、Esc でキャンセルします。",
     ko: "{font}: 전체 {count}개 중 {position}번째입니다. 스페이스바 또는 Enter로 확정하고 Esc로 취소하세요.",
+    el: "{font}: θέση {position} από {count}. Πατήστε Space ή Enter για αποθήκευση· Escape για ακύρωση.",
+    pl: "{font}: pozycja {position} z {count}. Spacja lub Enter zapisuje; Escape anuluje.",
+    ru: "{font}: позиция {position} из {count}. Пробел или Enter — сохранить; Escape — отмена.",
   },
   "popup.reorderCancelled": {
     en: "Reordering cancelled. Font order unchanged.",
@@ -82,6 +91,9 @@ export const translations: Translations = {
     "zh-TW": "已取消調整，字型順序維持原樣。",
     ja: "並べ替えをキャンセルしました。フォントの順序は変更されていません。",
     ko: "순서 변경을 취소했습니다. 글꼴 순서는 그대로입니다.",
+    el: "Η αναδιάταξη ακυρώθηκε. Η σειρά των γραμματοσειρών δεν άλλαξε.",
+    pl: "Anulowano zmianę kolejności. Kolejność czcionek pozostała bez zmian.",
+    ru: "Изменение порядка отменено. Порядок шрифтов не изменился.",
   },
   "settings.loading": {
     en: "Loading settings…",
@@ -95,6 +107,9 @@ export const translations: Translations = {
     "zh-TW": "正在載入設定…",
     ja: "設定を読み込み中…",
     ko: "설정을 불러오는 중…",
+    el: "Φόρτωση ρυθμίσεων…",
+    pl: "Wczytywanie ustawień…",
+    ru: "Загрузка настроек…",
   },
   "settings.loadError": {
     en: "Could not load settings. Reload to try again.",
@@ -109,6 +124,9 @@ export const translations: Translations = {
     "zh-TW": "無法載入設定。請重新整理頁面後再試一次。",
     ja: "設定を読み込めませんでした。ページを再読み込みしてお試しください。",
     ko: "설정을 불러올 수 없습니다. 페이지를 새로고침하고 다시 시도하세요.",
+    el: "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων. Κάντε επαναφόρτωση για να δοκιμάσετε ξανά.",
+    pl: "Nie udało się wczytać ustawień. Odśwież, aby spróbować ponownie.",
+    ru: "Не удалось загрузить настройки. Перезагрузите страницу и попробуйте снова.",
   },
   "settings.saveError": {
     en: "Could not save the change. Try again.",
@@ -122,6 +140,9 @@ export const translations: Translations = {
     "zh-TW": "無法儲存變更。請重試。",
     ja: "変更を保存できませんでした。もう一度お試しください。",
     ko: "변경 사항을 저장할 수 없습니다. 다시 시도하세요.",
+    el: "Δεν ήταν δυνατή η αποθήκευση της αλλαγής. Δοκιμάστε ξανά.",
+    pl: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+    ru: "Не удалось сохранить изменение. Попробуйте снова.",
   },
   "common.retry": {
     en: "Retry",
@@ -135,6 +156,9 @@ export const translations: Translations = {
     "zh-TW": "重試",
     ja: "再試行",
     ko: "다시 시도",
+    el: "Δοκιμή ξανά",
+    pl: "Spróbuj ponownie",
+    ru: "Повторить",
   },
   "common.close": {
     en: "Close",
@@ -148,6 +172,9 @@ export const translations: Translations = {
     "zh-TW": "關閉",
     ja: "閉じる",
     ko: "닫기",
+    el: "Κλείσιμο",
+    pl: "Zamknij",
+    ru: "Закрыть",
   },
   "common.save": {
     en: "Save",
@@ -161,6 +188,9 @@ export const translations: Translations = {
     "zh-TW": "儲存",
     ja: "保存",
     ko: "저장",
+    el: "Αποθήκευση",
+    pl: "Zapisz",
+    ru: "Сохранить",
   },
   "common.reset": {
     en: "Reset",
@@ -174,6 +204,9 @@ export const translations: Translations = {
     "zh-TW": "重設",
     ja: "リセット",
     ko: "초기화",
+    el: "Επαναφορά",
+    pl: "Resetuj",
+    ru: "Сбросить",
   },
   "common.copy": {
     en: "Copy",
@@ -187,8 +220,10 @@ export const translations: Translations = {
     "zh-TW": "複製",
     ja: "コピー",
     ko: "복사",
+    el: "Αντιγραφή",
+    pl: "Kopiuj",
+    ru: "Копировать",
   },
-
   "popup.statusEnabled": {
     en: "Enabled for all websites",
     es: "Activado para todos los sitios",
@@ -201,6 +236,9 @@ export const translations: Translations = {
     "zh-TW": "已對所有網站啟用",
     ja: "すべてのサイトで有効",
     ko: "모든 사이트에서 사용 중",
+    el: "Ενεργό για όλους τους ιστότοπους",
+    pl: "Włączone dla wszystkich witryn",
+    ru: "Включено для всех сайтов",
   },
   "popup.statusDisabled": {
     en: "Disabled for all websites",
@@ -214,6 +252,9 @@ export const translations: Translations = {
     "zh-TW": "已對所有網站停用",
     ja: "すべてのサイトで無効",
     ko: "모든 사이트에서 사용 안 함",
+    el: "Ανενεργό για όλους τους ιστότοπους",
+    pl: "Wyłączone dla wszystkich witryn",
+    ru: "Отключено для всех сайтов",
   },
   "popup.siteFonts": {
     en: "Site fonts",
@@ -227,6 +268,9 @@ export const translations: Translations = {
     "zh-TW": "網站字型",
     ja: "サイトのフォント",
     ko: "사이트 글꼴",
+    el: "Γραμματοσειρές ιστότοπου",
+    pl: "Czcionki witryny",
+    ru: "Шрифты сайта",
   },
   "popup.globalOff": {
     en: "StyleShift is off",
@@ -240,6 +284,9 @@ export const translations: Translations = {
     "zh-TW": "StyleShift 已關閉",
     ja: "StyleShift は無効です",
     ko: "StyleShift가 꺼져 있습니다",
+    el: "Το StyleShift είναι ανενεργό",
+    pl: "StyleShift jest wyłączony",
+    ru: "StyleShift выключен",
   },
   "popup.restrictedPage": {
     en: "Restricted page",
@@ -253,6 +300,59 @@ export const translations: Translations = {
     "zh-TW": "受限頁面",
     ja: "変更が制限されたページ",
     ko: "변경이 제한된 페이지",
+    el: "Σελίδα με περιορισμούς",
+    pl: "Strona z ograniczeniami",
+    ru: "Защищённая страница",
+  },
+  "popup.siteAccessTitle": {
+    en: "StyleShift can't run on sites automatically",
+    es: "StyleShift no puede ejecutarse automáticamente en los sitios",
+    ar: "لا يمكن لـ StyleShift العمل على المواقع تلقائيًا",
+    zh: "StyleShift 无法在网站上自动运行",
+    fa: "StyleShift نمی‌تواند به‌طور خودکار روی سایت‌ها اجرا شود",
+    fr: "StyleShift ne peut pas s'exécuter automatiquement sur les sites",
+    de: "StyleShift kann auf Websites nicht automatisch ausgeführt werden",
+    "pt-BR": "O StyleShift não pode ser executado automaticamente nos sites",
+    "zh-TW": "StyleShift 無法在網站上自動執行",
+    ja: "StyleShift をサイトで自動実行できません",
+    ko: "StyleShift가 사이트에서 자동으로 실행될 수 없습니다",
+    el: "Το StyleShift δεν μπορεί να εκτελείται αυτόματα στους ιστότοπους",
+    pl: "StyleShift nie może działać automatycznie na witrynach",
+    ru: "StyleShift не может автоматически работать на сайтах",
+  },
+  "popup.siteAccessBody": {
+    en: 'Chrome\'s site access for StyleShift is limited, so each page asks you to reload. Allow it on all sites, or set Extension details → Site access → "On all sites".',
+    es: 'El acceso a sitios de Chrome para StyleShift está limitado, así que cada página te pide recargar. Permítelo en todos los sitios o elige Detalles de la extensión → Acceso al sitio → "En todos los sitios".',
+    ar: 'وصول StyleShift إلى المواقع في Chrome محدود، لذا تطلب منك كل صفحة إعادة التحميل. اسمح به على جميع المواقع، أو اختر تفاصيل الإضافة ← الوصول إلى المواقع ← "على جميع المواقع".',
+    zh: 'Chrome 限制了 StyleShift 的网站访问权限，所以每个页面都会要求你重新加载。请允许它在所有网站上运行，或前往扩展程序详情 → 网站访问权限 → "在所有网站上"。',
+    fa: "دسترسی StyleShift به سایت‌ها در Chrome محدود است، برای همین هر صفحه از شما می‌خواهد آن را دوباره بارگیری کنید. اجازهٔ اجرا در همهٔ سایت‌ها را بدهید، یا در جزئیات افزونه ← دسترسی به سایت، گزینهٔ «در همهٔ سایت‌ها» را انتخاب کنید.",
+    fr: "L'accès aux sites de StyleShift est limité dans Chrome, donc chaque page vous demande de recharger. Autorisez-le sur tous les sites, ou choisissez Détails de l'extension → Accès aux sites → « Sur tous les sites ».",
+    de: "Der Websitezugriff von StyleShift ist in Chrome eingeschränkt, deshalb fordert jede Seite ein Neuladen. Erlaube ihn auf allen Websites oder wähle Erweiterungsdetails → Websitezugriff → „Auf allen Websites“.",
+    "pt-BR":
+      'O acesso a sites do StyleShift está limitado no Chrome, então cada página pede para recarregar. Permita em todos os sites ou escolha Detalhes da extensão → Acesso ao site → "Em todos os sites".',
+    "zh-TW":
+      "Chrome 限制了 StyleShift 的網站存取權，所以每個頁面都會要求你重新載入。請允許它在所有網站上執行，或前往擴充功能詳細資料 → 網站存取權 → 「在所有網站上」。",
+    ja: "Chrome で StyleShift のサイトへのアクセスが制限されているため、ページごとに再読み込みを求められます。すべてのサイトで許可するか、拡張機能の詳細 → サイトへのアクセス →「すべてのサイト」を選んでください。",
+    ko: 'Chrome에서 StyleShift의 사이트 액세스가 제한되어 있어 페이지마다 새로고침을 요청합니다. 모든 사이트에서 허용하거나 확장 프로그램 세부정보 → 사이트 액세스 → "모든 사이트에서"를 선택하세요.',
+    el: "Η πρόσβαση του StyleShift σε ιστότοπους είναι περιορισμένη στο Chrome, γι' αυτό κάθε σελίδα ζητά επαναφόρτωση. Επιτρέψτε την σε όλους τους ιστότοπους ή επιλέξτε Λεπτομέρειες επέκτασης → Πρόσβαση σε ιστότοπους → «Σε όλους τους ιστότοπους».",
+    pl: "Dostęp StyleShift do witryn jest w Chrome ograniczony, więc każda strona prosi o ponowne załadowanie. Zezwól na wszystkich witrynach lub wybierz Szczegóły rozszerzenia → Dostęp do witryn → „We wszystkich witrynach”.",
+    ru: "Доступ StyleShift к сайтам в Chrome ограничен, поэтому каждая страница просит перезагрузку. Разрешите его на всех сайтах или выберите «Сведения о расширении» → «Доступ к сайтам» → «На всех сайтах».",
+  },
+  "popup.siteAccessAllow": {
+    en: "Allow on all sites",
+    es: "Permitir en todos los sitios",
+    ar: "السماح على جميع المواقع",
+    zh: "允许在所有网站上运行",
+    fa: "اجازه در همهٔ سایت‌ها",
+    fr: "Autoriser sur tous les sites",
+    de: "Auf allen Websites erlauben",
+    "pt-BR": "Permitir em todos os sites",
+    "zh-TW": "允許在所有網站上執行",
+    ja: "すべてのサイトで許可",
+    ko: "모든 사이트에서 허용",
+    el: "Να επιτρέπεται σε όλους τους ιστότοπους",
+    pl: "Zezwól na wszystkich witrynach",
+    ru: "Разрешить на всех сайтах",
   },
   "popup.fontFamily": {
     en: "Font family",
@@ -266,6 +366,9 @@ export const translations: Translations = {
     "zh-TW": "字型系列",
     ja: "フォントファミリー",
     ko: "글꼴 모음",
+    el: "Οικογένεια γραμματοσειρών",
+    pl: "Rodzina czcionek",
+    ru: "Семейство шрифтов",
   },
   "popup.fontFamilyHelp": {
     en: "Add a font by name, or pick a bundled or uploaded font.",
@@ -280,6 +383,9 @@ export const translations: Translations = {
     "zh-TW": "輸入字型名稱，或選取內建或已上傳的字型。",
     ja: "名前を入力するか、同梱フォントまたはアップロード済みフォントを選択します。",
     ko: "글꼴 이름을 입력하거나 기본 제공 또는 업로드한 글꼴을 선택하세요.",
+    el: "Προσθέστε μια γραμματοσειρά κατά όνομα ή επιλέξτε μια ενσωματωμένη ή μεταφορτωμένη γραμματοσειρά.",
+    pl: "Dodaj czcionkę po nazwie albo wybierz wbudowaną lub przesłaną czcionkę.",
+    ru: "Добавьте шрифт по названию или выберите встроенный либо загруженный шрифт.",
   },
   "popup.fontPlaceholder": {
     en: "Type font and press Enter",
@@ -293,6 +399,9 @@ export const translations: Translations = {
     "zh-TW": "輸入字型名稱並按回車",
     ja: "フォント名を入力して Enter",
     ko: "글꼴 이름을 입력하고 Enter를 누르세요",
+    el: "Πληκτρολογήστε γραμματοσειρά και πατήστε Enter",
+    pl: "Wpisz nazwę czcionki i naciśnij Enter",
+    ru: "Введите название шрифта и нажмите Enter",
   },
   "popup.addFont": {
     en: "Add font",
@@ -306,6 +415,9 @@ export const translations: Translations = {
     "zh-TW": "新增字型",
     ja: "フォントを追加",
     ko: "글꼴 추가",
+    el: "Προσθήκη γραμματοσειράς",
+    pl: "Dodaj czcionkę",
+    ru: "Добавить шрифт",
   },
   "popup.pressEnterSave": {
     en: "Press Enter to save this font.",
@@ -319,6 +431,9 @@ export const translations: Translations = {
     "zh-TW": "按 Enter 儲存這個字型。",
     ja: "Enter を押してこのフォントを保存します。",
     ko: "Enter를 눌러 이 글꼴을 저장하세요.",
+    el: "Πατήστε Enter για να αποθηκεύσετε αυτή τη γραμματοσειρά.",
+    pl: "Naciśnij Enter, aby zapisać tę czcionkę.",
+    ru: "Нажмите Enter, чтобы сохранить этот шрифт.",
   },
   "popup.savedFonts": {
     en: "Saved fonts",
@@ -332,6 +447,9 @@ export const translations: Translations = {
     "zh-TW": "已儲存的字型",
     ja: "保存済みフォント",
     ko: "저장된 글꼴",
+    el: "Αποθηκευμένες γραμματοσειρές",
+    pl: "Zapisane czcionki",
+    ru: "Сохранённые шрифты",
   },
   "popup.bundledFonts": {
     en: "Bundled fonts",
@@ -345,6 +463,9 @@ export const translations: Translations = {
     "zh-TW": "內建字型",
     ja: "同梱フォント",
     ko: "기본 제공 글꼴",
+    el: "Ενσωματωμένες γραμματοσειρές",
+    pl: "Wbudowane czcionki",
+    ru: "Встроенные шрифты",
   },
   "popup.uploadedFonts": {
     en: "Uploaded fonts",
@@ -358,6 +479,9 @@ export const translations: Translations = {
     "zh-TW": "已上傳的字型",
     ja: "アップロード済みフォント",
     ko: "업로드한 글꼴",
+    el: "Μεταφορτωμένες γραμματοσειρές",
+    pl: "Przesłane czcionki",
+    ru: "Загруженные шрифты",
   },
   "popup.preActivated": {
     en: "Pre-activated sites",
@@ -371,6 +495,9 @@ export const translations: Translations = {
     "zh-TW": "預先啟用的網站",
     ja: "初期状態で有効なサイト",
     ko: "기본으로 활성화된 사이트",
+    el: "Προενεργοποιημένοι ιστότοποι",
+    pl: "Wstępnie włączone witryny",
+    ru: "Предварительно включённые сайты",
   },
   "popup.clickToToggle": {
     en: "click to toggle",
@@ -384,6 +511,9 @@ export const translations: Translations = {
     "zh-TW": "點擊切換",
     ja: "クリックして切り替え",
     ko: "클릭하여 전환",
+    el: "κλικ για εναλλαγή",
+    pl: "kliknij, aby przełączyć",
+    ru: "нажмите для переключения",
   },
   "popup.disablePreset": {
     en: "Disable {site}",
@@ -397,6 +527,9 @@ export const translations: Translations = {
     "zh-TW": "停用 {site}",
     ja: "{site} を無効にする",
     ko: "{site} 비활성화",
+    el: "Απενεργοποίηση για {site}",
+    pl: "Wyłącz {site}",
+    ru: "Отключить {site}",
   },
   "popup.enablePreset": {
     en: "Enable {site}",
@@ -410,6 +543,9 @@ export const translations: Translations = {
     "zh-TW": "啟用 {site}",
     ja: "{site} を有効にする",
     ko: "{site} 활성화",
+    el: "Ενεργοποίηση για {site}",
+    pl: "Włącz {site}",
+    ru: "Включить {site}",
   },
   "popup.applyFontFor": {
     en: "Apply font for {page}",
@@ -423,6 +559,9 @@ export const translations: Translations = {
     "zh-TW": "將字型套用至 {page}",
     ja: "{page} にフォントを適用",
     ko: "{page}에 글꼴 적용",
+    el: "Εφαρμογή γραμματοσειράς για {page}",
+    pl: "Zastosuj czcionkę dla {page}",
+    ru: "Применить шрифт для {page}",
   },
   "popup.applyFontHelp": {
     en: "Turn StyleShift font changes on or off for {page}.",
@@ -437,6 +576,9 @@ export const translations: Translations = {
     "zh-TW": "在 {page} 開啟或關閉 StyleShift 的字型變更。",
     ja: "{page} で StyleShift によるフォントの変更を切り替えます。",
     ko: "{page}에서 StyleShift 글꼴 변경을 켜거나 끄세요.",
+    el: "Ενεργοποιήστε ή απενεργοποιήστε τις αλλαγές γραμματοσειράς του StyleShift για το {page}.",
+    pl: "Włącz lub wyłącz zmiany czcionek StyleShift dla witryny {page}.",
+    ru: "Включите или отключите замену шрифтов StyleShift для {page}.",
   },
   "popup.inheritedFrom": {
     en: "Inherited from {host}",
@@ -450,6 +592,9 @@ export const translations: Translations = {
     "zh-TW": "繼承自 {host}",
     ja: "{host} の設定を継承",
     ko: "{host}의 설정을 상속함",
+    el: "Κληρονομήθηκε από {host}",
+    pl: "Dziedziczone z {host}",
+    ru: "Наследуется от {host}",
   },
   "popup.codeFont": {
     en: "Code font",
@@ -463,6 +608,9 @@ export const translations: Translations = {
     "zh-TW": "程式碼字型",
     ja: "コード用フォント",
     ko: "코드 글꼴",
+    el: "Γραμματοσειρά κώδικα",
+    pl: "Czcionka kodu",
+    ru: "Шрифт кода",
   },
   "popup.codeFontHelp": {
     en: "Choose one font for code blocks, editors, and monospace content.",
@@ -477,6 +625,9 @@ export const translations: Translations = {
     "zh-TW": "選取程式碼區塊、編輯器和等寬文字使用的字型。",
     ja: "コードブロック、エディター、等幅のテキストに使うフォントを選びます。",
     ko: "코드 블록, 편집기, 고정폭 텍스트에 사용할 글꼴을 선택하세요.",
+    el: "Επιλέξτε μία γραμματοσειρά για μπλοκ κώδικα, επεξεργαστές και περιεχόμενο σταθερού πλάτους.",
+    pl: "Wybierz jedną czcionkę dla bloków kodu, edytorów i tekstu o stałej szerokości.",
+    ru: "Выберите один шрифт для блоков кода, редакторов и моноширинного текста.",
   },
   "popup.searchCodeFont": {
     en: "Search code fonts",
@@ -490,6 +641,9 @@ export const translations: Translations = {
     "zh-TW": "搜尋程式碼字型",
     ja: "コード用フォントを検索",
     ko: "코드 글꼴 검색",
+    el: "Αναζήτηση γραμματοσειρών κώδικα",
+    pl: "Szukaj czcionek kodu",
+    ru: "Поиск шрифтов кода",
   },
   "popup.noCodeFont": {
     en: "No code font",
@@ -503,6 +657,9 @@ export const translations: Translations = {
     "zh-TW": "不使用程式碼字型",
     ja: "コード用フォントを指定しない",
     ko: "코드 글꼴 사용 안 함",
+    el: "Χωρίς γραμματοσειρά κώδικα",
+    pl: "Brak czcionki kodu",
+    ru: "Без шрифта кода",
   },
   "popup.noFontsFound": {
     en: "No fonts found.",
@@ -516,6 +673,9 @@ export const translations: Translations = {
     "zh-TW": "未找到字型。",
     ja: "フォントが見つかりません。",
     ko: "글꼴을 찾을 수 없습니다.",
+    el: "Δεν βρέθηκαν γραμματοσειρές.",
+    pl: "Nie znaleziono czcionek.",
+    ru: "Шрифты не найдены.",
   },
   "popup.pickCodeFont": {
     en: "Pick one code font",
@@ -529,6 +689,9 @@ export const translations: Translations = {
     "zh-TW": "選擇一種程式碼字型",
     ja: "コード用フォントを選択",
     ko: "코드 글꼴 선택",
+    el: "Επιλέξτε μία γραμματοσειρά κώδικα",
+    pl: "Wybierz jedną czcionkę kodu",
+    ru: "Выберите шрифт кода",
   },
   "popup.typography": {
     en: "Typography",
@@ -542,6 +705,9 @@ export const translations: Translations = {
     "zh-TW": "文字排版",
     ja: "文字組み",
     ko: "텍스트 서식",
+    el: "Τυπογραφία",
+    pl: "Typografia",
+    ru: "Типографика",
   },
   "popup.typographyHelp": {
     en: "Fine-tune line height, letter spacing, and font weight. Applies together with the font family above.",
@@ -556,6 +722,9 @@ export const translations: Translations = {
     "zh-TW": "微調行高、字距和字重，並與上方選取的字型一併套用。",
     ja: "行の高さ、文字間隔、文字の太さを調整します。上で選んだフォントと一緒に適用されます。",
     ko: "줄 높이, 글자 간격, 글꼴 굵기를 조정하세요. 위에서 선택한 글꼴과 함께 적용됩니다.",
+    el: "Ρυθμίστε με ακρίβεια το ύψος γραμμής, το διάκενο γραμμάτων και το πάχος γραμματοσειράς. Εφαρμόζεται μαζί με την παραπάνω οικογένεια γραμματοσειρών.",
+    pl: "Dostosuj wysokość wiersza, odstępy między literami i grubość czcionki. Działa razem z rodziną czcionek powyżej.",
+    ru: "Настройте межстрочный интервал, межбуквенный интервал и насыщенность шрифта. Применяется вместе с выбранным выше семейством шрифтов.",
   },
   "popup.lineHeight": {
     en: "Line height",
@@ -569,6 +738,9 @@ export const translations: Translations = {
     "zh-TW": "行高",
     ja: "行の高さ",
     ko: "줄 높이",
+    el: "Ύψος γραμμής",
+    pl: "Wysokość wiersza",
+    ru: "Межстрочный интервал",
   },
   "popup.letterSpacing": {
     en: "Letter spacing",
@@ -582,6 +754,9 @@ export const translations: Translations = {
     "zh-TW": "字間距",
     ja: "文字間隔",
     ko: "글자 간격",
+    el: "Διάκενο γραμμάτων",
+    pl: "Odstępy między literami",
+    ru: "Межбуквенный интервал",
   },
   "popup.fontWeight": {
     en: "Font weight",
@@ -595,6 +770,9 @@ export const translations: Translations = {
     "zh-TW": "字重",
     ja: "文字の太さ",
     ko: "글꼴 굵기",
+    el: "Πάχος γραμματοσειράς",
+    pl: "Grubość czcionki",
+    ru: "Насыщенность шрифта",
   },
   "popup.typographyDefault": {
     en: "Default",
@@ -608,6 +786,9 @@ export const translations: Translations = {
     "zh-TW": "預設",
     ja: "既定",
     ko: "기본값",
+    el: "Προεπιλογή",
+    pl: "Domyślne",
+    ru: "По умолчанию",
   },
   "popup.fontPairing": {
     en: "Font pairing",
@@ -621,6 +802,9 @@ export const translations: Translations = {
     "zh-TW": "字型搭配",
     ja: "フォントの組み合わせ",
     ko: "글꼴 조합",
+    el: "Συνδυασμός γραμματοσειρών",
+    pl: "Zestaw czcionek",
+    ru: "Сочетание шрифтов",
   },
   "popup.orderedStack": {
     en: "Font priority order",
@@ -634,6 +818,9 @@ export const translations: Translations = {
     "zh-TW": "字型優先順序",
     ja: "フォントの優先順位",
     ko: "글꼴 우선순위",
+    el: "Σειρά προτεραιότητας γραμματοσειρών",
+    pl: "Kolejność priorytetów czcionek",
+    ru: "Порядок приоритета шрифтов",
   },
   "popup.sharedAcrossSites": {
     en: "Shared across enabled sites",
@@ -647,6 +834,9 @@ export const translations: Translations = {
     "zh-TW": "所有已啟用的網站共用",
     ja: "有効なサイトで共通",
     ko: "활성화된 사이트에 공통 적용",
+    el: "Κοινό σε όλους τους ενεργούς ιστότοπους",
+    pl: "Wspólne dla wszystkich włączonych witryn",
+    ru: "Общее для всех включённых сайтов",
   },
   "popup.primaryFont": {
     en: "Primary",
@@ -660,6 +850,9 @@ export const translations: Translations = {
     "zh-TW": "主要",
     ja: "メイン",
     ko: "기본 글꼴",
+    el: "Κύρια",
+    pl: "Główna",
+    ru: "Основной",
   },
   "popup.secondaryFont": {
     en: "Secondary",
@@ -673,6 +866,9 @@ export const translations: Translations = {
     "zh-TW": "次要",
     ja: "サブ",
     ko: "보조 글꼴",
+    el: "Δευτερεύουσα",
+    pl: "Druga",
+    ru: "Дополнительный",
   },
   "popup.fallbackFont": {
     en: "Fallback {number}",
@@ -686,6 +882,9 @@ export const translations: Translations = {
     "zh-TW": "備援 {number}",
     ja: "代替 {number}",
     ko: "대체 글꼴 {number}",
+    el: "Εφεδρική {number}",
+    pl: "Zapasowa {number}",
+    ru: "Резервный {number}",
   },
   "popup.replaceFont": {
     en: "Replace {label}: {font}",
@@ -699,6 +898,9 @@ export const translations: Translations = {
     "zh-TW": "替換{label}：{font}",
     ja: "{label}を変更：{font}",
     ko: "{label} 바꾸기: {font}",
+    el: "Αντικατάσταση {label}: {font}",
+    pl: "Zamień {label}: {font}",
+    ru: "Заменить «{label}»: {font}",
   },
   "popup.removeFont": {
     en: "Remove {label}: {font}",
@@ -712,6 +914,9 @@ export const translations: Translations = {
     "zh-TW": "移除{label}：{font}",
     ja: "{label}を削除：{font}",
     ko: "{label} 제거: {font}",
+    el: "Αφαίρεση {label}: {font}",
+    pl: "Usuń {label}: {font}",
+    ru: "Удалить «{label}»: {font}",
   },
   "popup.addFallback": {
     en: "Add fallback",
@@ -725,6 +930,9 @@ export const translations: Translations = {
     "zh-TW": "新增備援字型",
     ja: "代替フォントを追加",
     ko: "대체 글꼴 추가",
+    el: "Προσθήκη εφεδρικής",
+    pl: "Dodaj zapasową",
+    ru: "Добавить резервный",
   },
   "popup.searchOrTypeFont": {
     en: "Search or type a font name",
@@ -738,6 +946,9 @@ export const translations: Translations = {
     "zh-TW": "搜尋或輸入字型名稱",
     ja: "フォント名を検索または入力",
     ko: "글꼴 이름을 검색하거나 입력하세요",
+    el: "Αναζητήστε ή πληκτρολογήστε όνομα γραμματοσειράς",
+    pl: "Szukaj lub wpisz nazwę czcionki",
+    ru: "Найдите или введите название шрифта",
   },
   "popup.noTextFonts": {
     en: "Add a primary font to begin.",
@@ -751,6 +962,9 @@ export const translations: Translations = {
     "zh-TW": "請先新增主要字型。",
     ja: "最初にメインフォントを追加してください。",
     ko: "먼저 기본 글꼴을 추가하세요.",
+    el: "Προσθέστε μια κύρια γραμματοσειρά για να ξεκινήσετε.",
+    pl: "Dodaj główną czcionkę, aby rozpocząć.",
+    ru: "Добавьте основной шрифт, чтобы начать.",
   },
   "popup.fallbackExplanation": {
     en: "The browser starts with your primary font. If it’s unavailable or can’t display a character, the browser tries your fallback fonts in order. A single line can use more than one font.",
@@ -766,6 +980,9 @@ export const translations: Translations = {
       "瀏覽器會先使用主要字型。如果主要字型無法使用或無法顯示某個字元，瀏覽器會依序嘗試備援字型。同一行文字可以使用多種字型。",
     ja: "ブラウザーは最初にメインフォントを使います。利用できない場合や表示できない文字がある場合は、代替フォントを順に試します。1 行に複数のフォントが使われることもあります。",
     ko: "브라우저는 기본 글꼴부터 사용합니다. 기본 글꼴을 사용할 수 없거나 특정 문자를 표시할 수 없으면 대체 글꼴을 순서대로 시도합니다. 한 줄에 여러 글꼴이 쓰일 수 있습니다.",
+    el: "Το πρόγραμμα περιήγησης ξεκινά με την κύρια γραμματοσειρά. Αν δεν είναι διαθέσιμη ή δεν υποστηρίζει κάποιον χαρακτήρα, δοκιμάζει τις εφεδρικές γραμματοσειρές με τη σειρά. Μία γραμμή μπορεί να χρησιμοποιεί περισσότερες από μία γραμματοσειρές.",
+    pl: "Przeglądarka zaczyna od głównej czcionki. Jeśli jest niedostępna lub nie zawiera danego znaku, po kolei sprawdza czcionki zapasowe. Jedna linia tekstu może używać więcej niż jednej czcionki.",
+    ru: "Браузер начинает с основного шрифта. Если он недоступен или в нём нет нужного символа, по очереди используются резервные шрифты. В одной строке может применяться сразу несколько шрифтов.",
   },
   "popup.preview": {
     en: "Edit preview text",
@@ -779,6 +996,9 @@ export const translations: Translations = {
     "zh-TW": "編輯預覽文字",
     ja: "プレビューのテキストを編集",
     ko: "미리보기 텍스트 편집",
+    el: "Επεξεργασία κειμένου προεπισκόπησης",
+    pl: "Edytuj tekst podglądu",
+    ru: "Изменить текст предпросмотра",
   },
   "popup.resetPreview": {
     en: "Reset preview text",
@@ -792,6 +1012,9 @@ export const translations: Translations = {
     "zh-TW": "重設預覽文字",
     ja: "プレビューテキストをリセット",
     ko: "미리보기 텍스트 재설정",
+    el: "Επαναφορά κειμένου προεπισκόπησης",
+    pl: "Przywróć tekst podglądu",
+    ru: "Сбросить текст предпросмотра",
   },
   "popup.typographySummary": {
     en: "{lineHeight} line height · {weight} weight",
@@ -805,6 +1028,9 @@ export const translations: Translations = {
     "zh-TW": "行高 {lineHeight} · 字重 {weight}",
     ja: "行の高さ {lineHeight} · 太さ {weight}",
     ko: "줄 높이 {lineHeight} · 굵기 {weight}",
+    el: "Ύψος γραμμής {lineHeight} · πάχος {weight}",
+    pl: "Wysokość wiersza {lineHeight} · grubość {weight}",
+    ru: "Интервал {lineHeight} · насыщенность {weight}",
   },
   "popup.quickSites": {
     en: "Quick-enable popular sites",
@@ -818,6 +1044,9 @@ export const translations: Translations = {
     "zh-TW": "快速啟用熱門網站",
     ja: "よく使われるサイトですぐに有効化",
     ko: "인기 사이트 빠른 활성화",
+    el: "Γρήγορη ενεργοποίηση δημοφιλών ιστότοπων",
+    pl: "Szybkie włączanie popularnych witryn",
+    ru: "Быстрое включение популярных сайтов",
   },
   "popup.resetTypography": {
     en: "Reset typography to defaults",
@@ -831,6 +1060,9 @@ export const translations: Translations = {
     "zh-TW": "將排版重設為預設值",
     ja: "文字組みを既定値に戻す",
     ko: "텍스트 서식을 기본값으로 되돌리기",
+    el: "Επαναφορά τυπογραφίας στις προεπιλογές",
+    pl: "Przywróć domyślną typografię",
+    ru: "Сбросить типографику по умолчанию",
   },
   "popup.savingAutomatically": {
     en: "Saving…",
@@ -844,6 +1076,9 @@ export const translations: Translations = {
     "zh-TW": "正在儲存…",
     ja: "保存中…",
     ko: "저장 중…",
+    el: "Αποθήκευση…",
+    pl: "Zapisywanie…",
+    ru: "Сохранение…",
   },
   "popup.savedAutomatically": {
     en: "Saved automatically",
@@ -857,6 +1092,9 @@ export const translations: Translations = {
     "zh-TW": "已自動儲存",
     ja: "自動保存しました",
     ko: "자동으로 저장됨",
+    el: "Αποθηκεύτηκε αυτόματα",
+    pl: "Zapisano automatycznie",
+    ru: "Сохранено автоматически",
   },
   "popup.saveError": {
     en: "Could not save. Your last saved setting is still in use.",
@@ -871,6 +1109,9 @@ export const translations: Translations = {
     "zh-TW": "無法儲存，仍會套用上次儲存的設定。",
     ja: "保存できませんでした。前回保存した設定が引き続き使われます。",
     ko: "저장할 수 없습니다. 마지막으로 저장한 설정이 계속 적용됩니다.",
+    el: "Δεν ήταν δυνατή η αποθήκευση. Παραμένει ενεργή η τελευταία αποθηκευμένη ρύθμιση.",
+    pl: "Nie udało się zapisać. Nadal obowiązuje ostatnie zapisane ustawienie.",
+    ru: "Не удалось сохранить. Продолжает действовать последняя сохранённая настройка.",
   },
   "popup.autosaveHint": {
     en: "Font and typography changes save automatically.",
@@ -884,8 +1125,10 @@ export const translations: Translations = {
     "zh-TW": "字型和排版變更會自動儲存。",
     ja: "フォントと文字組みの変更は自動で保存されます。",
     ko: "글꼴과 텍스트 서식 변경 사항은 자동으로 저장됩니다.",
+    el: "Οι αλλαγές γραμματοσειράς και τυπογραφίας αποθηκεύονται αυτόματα.",
+    pl: "Zmiany czcionek i typografii zapisują się automatycznie.",
+    ru: "Изменения шрифтов и типографики сохраняются автоматически.",
   },
-
   "availability.bundled": {
     en: "Bundled with StyleShift — always available.",
     es: "Incluida con StyleShift: siempre disponible.",
@@ -898,6 +1141,9 @@ export const translations: Translations = {
     "zh-TW": "StyleShift 內建，隨時可用。",
     ja: "StyleShift に同梱されており、常に利用できます。",
     ko: "StyleShift에서 기본으로 제공되며 언제든 사용할 수 있습니다.",
+    el: "Ενσωματωμένη στο StyleShift — πάντα διαθέσιμη.",
+    pl: "Wbudowana w StyleShift — zawsze dostępna.",
+    ru: "Встроен в StyleShift — доступен всегда.",
   },
   "availability.uploaded": {
     en: "Uploaded on this device — decoding not verified here. Check Font library.",
@@ -912,6 +1158,9 @@ export const translations: Translations = {
     "zh-TW": "已上傳至此裝置。請到字型庫確認能否讀取。",
     ja: "この端末にアップロード済みです。読み込みの可否はフォントライブラリで確認できます。",
     ko: "이 기기에 업로드되었습니다. 글꼴 라이브러리에서 호환성을 확인하세요.",
+    el: "Μεταφορτώθηκε σε αυτή τη συσκευή — η αποκωδικοποίηση δεν έχει επαληθευτεί εδώ. Ελέγξτε τη Βιβλιοθήκη γραμματοσειρών.",
+    pl: "Przesłano na tym urządzeniu — dekodowanie nie zostało tu sprawdzone. Sprawdź Bibliotekę czcionek.",
+    ru: "Загружен на это устройство — декодирование здесь не проверялось. Проверьте Библиотеку шрифтов.",
   },
   "availability.uploadedValid": {
     en: "Uploaded — decoded successfully in this browser.",
@@ -925,6 +1174,9 @@ export const translations: Translations = {
     "zh-TW": "已上傳，此瀏覽器可讀取這個字型。",
     ja: "アップロードしたフォントをこのブラウザーで読み込めました。",
     ko: "업로드한 글꼴을 이 브라우저에서 읽을 수 있습니다.",
+    el: "Μεταφορτωμένη — αποκωδικοποιήθηκε με επιτυχία σε αυτό το πρόγραμμα περιήγησης.",
+    pl: "Przesłana — poprawnie zdekodowana w tej przeglądarce.",
+    ru: "Загружен — успешно декодирован в этом браузере.",
   },
   "availability.uploadedInvalid": {
     en: "Cannot decode this font — upload a valid replacement.",
@@ -938,6 +1190,9 @@ export const translations: Translations = {
     "zh-TW": "無法讀取這個字型。請上傳有效的字型檔。",
     ja: "このフォントを読み込めません。対応する有効なファイルをアップロードしてください。",
     ko: "이 글꼴을 읽을 수 없습니다. 유효한 파일을 다시 업로드하세요.",
+    el: "Δεν είναι δυνατή η αποκωδικοποίηση αυτής της γραμματοσειράς — μεταφορτώστε έγκυρη αντικατάσταση.",
+    pl: "Nie można zdekodować tej czcionki — prześlij prawidłowy plik zastępczy.",
+    ru: "Не удаётся декодировать этот шрифт — загрузите исправный файл на замену.",
   },
   "availability.uploadedChecking": {
     en: "Checking font decoding…",
@@ -951,6 +1206,9 @@ export const translations: Translations = {
     "zh-TW": "正在檢查字型能否讀取…",
     ja: "フォントを確認中…",
     ko: "글꼴을 확인하는 중…",
+    el: "Έλεγχος αποκωδικοποίησης γραμματοσειράς…",
+    pl: "Sprawdzanie dekodowania czcionki…",
+    ru: "Проверка декодирования шрифта…",
   },
   "fonts.invalidFont": {
     en: "Cannot decode {name}. Choose a valid WOFF2, WOFF, TTF or OTF file. Any existing font was kept.",
@@ -966,6 +1224,9 @@ export const translations: Translations = {
       "無法讀取 {name}。請選擇有效的 WOFF2、WOFF、TTF 或 OTF 檔案。原有字型會保留。",
     ja: "{name} を読み込めません。有効な WOFF2、WOFF、TTF、OTF ファイルを選んでください。既存のフォントは保持されます。",
     ko: "{name}을(를) 읽을 수 없습니다. 유효한 WOFF2, WOFF, TTF 또는 OTF 파일을 선택하세요. 기존 글꼴은 그대로 유지됩니다.",
+    el: "Δεν είναι δυνατή η αποκωδικοποίηση του {name}. Επιλέξτε έγκυρο αρχείο WOFF2, WOFF, TTF ή OTF. Τυχόν υπάρχουσα γραμματοσειρά διατηρήθηκε.",
+    pl: "Nie można zdekodować pliku {name}. Wybierz prawidłowy plik WOFF2, WOFF, TTF lub OTF. Istniejąca czcionka została zachowana.",
+    ru: "Не удалось декодировать {name}. Выберите корректный файл WOFF2, WOFF, TTF или OTF. Прежний шрифт сохранён.",
   },
   "availability.unknown": {
     en: "Can't verify — browsers don't reveal which fonts are installed on your system. It will be used if your device has it.",
@@ -981,8 +1242,10 @@ export const translations: Translations = {
       "瀏覽器無法確認系統安裝了哪些字型。如果這個字型已安裝在裝置上，就會套用。",
     ja: "ブラウザーからはインストール済みのフォントを確認できません。この端末で利用できる場合に適用されます。",
     ko: "브라우저에서 설치된 글꼴을 확인할 수 없습니다. 이 기기에 해당 글꼴이 있으면 적용됩니다.",
+    el: "Δεν είναι δυνατή η επαλήθευση — τα προγράμματα περιήγησης δεν αποκαλύπτουν ποιες γραμματοσειρές είναι εγκατεστημένες στο σύστημά σας. Θα χρησιμοποιηθεί αν υπάρχει στη συσκευή σας.",
+    pl: "Nie można zweryfikować — przeglądarki nie ujawniają listy czcionek zainstalowanych w systemie. Zostanie użyta, jeśli jest dostępna na urządzeniu.",
+    ru: "Невозможно проверить — браузеры не сообщают, какие шрифты установлены в системе. Шрифт применится, если он есть на вашем устройстве.",
   },
-
   "editor.applyCss": {
     en: "Apply",
     es: "Aplicar",
@@ -995,6 +1258,9 @@ export const translations: Translations = {
     "zh-TW": "套用",
     ja: "適用",
     ko: "적용",
+    el: "Εφαρμογή",
+    pl: "Zastosuj",
+    ru: "Применить",
   },
   "editor.cssScope": {
     en: "CSS scope",
@@ -1008,6 +1274,9 @@ export const translations: Translations = {
     "zh-TW": "CSS 範圍",
     ja: "CSS の適用範囲",
     ko: "CSS 적용 범위",
+    el: "Εύρος CSS",
+    pl: "Zakres CSS",
+    ru: "Область действия CSS",
   },
   "editor.thisSite": {
     en: "This site",
@@ -1021,6 +1290,9 @@ export const translations: Translations = {
     "zh-TW": "這個網站",
     ja: "このサイト",
     ko: "이 사이트",
+    el: "Αυτός ο ιστότοπος",
+    pl: "Ta witryna",
+    ru: "Этот сайт",
   },
   "editor.allSites": {
     en: "All sites",
@@ -1034,6 +1306,9 @@ export const translations: Translations = {
     "zh-TW": "所有網站",
     ja: "すべてのサイト",
     ko: "모든 사이트",
+    el: "Όλοι οι ιστότοποι",
+    pl: "Wszystkie witryny",
+    ru: "Все сайты",
   },
   "editor.siteCssEnabled": {
     en: "Apply site CSS",
@@ -1047,6 +1322,9 @@ export const translations: Translations = {
     "zh-TW": "套用網站專用 CSS",
     ja: "サイト別 CSS を適用",
     ko: "사이트 CSS 적용",
+    el: "Εφαρμογή CSS ιστότοπου",
+    pl: "Zastosuj CSS witryny",
+    ru: "Применять CSS сайта",
   },
   "editor.siteUnavailable": {
     en: "Site CSS is unavailable on this page.",
@@ -1060,6 +1338,9 @@ export const translations: Translations = {
     "zh-TW": "這個頁面無法使用網站專用 CSS。",
     ja: "このページではサイト別 CSS を利用できません。",
     ko: "이 페이지에서는 사이트별 CSS를 사용할 수 없습니다.",
+    el: "Το CSS ιστότοπου δεν είναι διαθέσιμο σε αυτή τη σελίδα.",
+    pl: "CSS witryny jest niedostępny na tej stronie.",
+    ru: "CSS для сайта недоступен на этой странице.",
   },
   "editor.globalCssScopeHelp": {
     en: "Global CSS applies on every site while StyleShift is on.",
@@ -1074,6 +1355,9 @@ export const translations: Translations = {
     "zh-TW": "啟用 StyleShift 時，全域 CSS 會套用至所有網站。",
     ja: "StyleShift が有効な間、共通 CSS はすべてのサイトに適用されます。",
     ko: "StyleShift가 켜져 있으면 전역 CSS가 모든 사이트에 적용됩니다.",
+    el: "Το καθολικό CSS εφαρμόζεται σε κάθε ιστότοπο όσο το StyleShift είναι ενεργό.",
+    pl: "Globalny CSS działa na każdej witrynie, gdy StyleShift jest włączony.",
+    ru: "Глобальный CSS применяется на каждом сайте, пока StyleShift включён.",
   },
   "editor.globalCssPlaceholder": {
     en: "/* CSS for all sites */",
@@ -1087,6 +1371,9 @@ export const translations: Translations = {
     "zh-TW": "/* 所有網站的 CSS */",
     ja: "/* すべてのサイトに適用する CSS */",
     ko: "/* 모든 사이트에 적용할 CSS */",
+    el: "/* CSS για όλους τους ιστότοπους */",
+    pl: "/* CSS dla wszystkich witryn */",
+    ru: "/* CSS для всех сайтов */",
   },
   "editor.cssLayering": {
     en: "Global CSS loads before site CSS. Normal cascade and selector specificity determine which rule applies.",
@@ -1102,6 +1389,9 @@ export const translations: Translations = {
       "全域 CSS 會先於網站專用 CSS 載入。實際套用的規則取決於 CSS 串接與選取器的優先順序。",
     ja: "共通 CSS はサイト別 CSS より先に読み込まれます。適用するルールは CSS のカスケードとセレクターの詳細度で決まります。",
     ko: "전역 CSS가 사이트별 CSS보다 먼저 로드됩니다. CSS 캐스케이드와 선택자 우선순위에 따라 적용할 규칙이 결정됩니다.",
+    el: "Το καθολικό CSS φορτώνεται πριν από το CSS ιστότοπου. Η κανονική διαδοχή και η ειδικότητα των επιλογέων καθορίζουν ποιος κανόνας εφαρμόζεται.",
+    pl: "Globalny CSS ładuje się przed CSS witryny. O tym, która reguła zadziała, decyduje normalna kaskada i specyficzność selektorów.",
+    ru: "Глобальный CSS загружается раньше CSS сайта. Какое правило сработает, определяют обычный каскад и специфичность селекторов.",
   },
   "editor.saved": {
     en: "Saved.",
@@ -1115,6 +1405,9 @@ export const translations: Translations = {
     "zh-TW": "已儲存。",
     ja: "保存しました。",
     ko: "저장했습니다.",
+    el: "Αποθηκεύτηκε.",
+    pl: "Zapisano.",
+    ru: "Сохранено.",
   },
   "editor.saveError": {
     en: "Could not save CSS. Your draft is still here.",
@@ -1128,6 +1421,9 @@ export const translations: Translations = {
     "zh-TW": "無法儲存 CSS，草稿仍保留在這裡。",
     ja: "CSS を保存できませんでした。下書きは残っています。",
     ko: "CSS를 저장할 수 없습니다. 초안은 그대로 남아 있습니다.",
+    el: "Δεν ήταν δυνατή η αποθήκευση του CSS. Το πρόχειρό σας παραμένει εδώ.",
+    pl: "Nie udało się zapisać CSS. Twoja wersja robocza pozostała na miejscu.",
+    ru: "Не удалось сохранить CSS. Ваш черновик не потерян.",
   },
   "editor.copied": {
     en: "Copied CSS.",
@@ -1141,6 +1437,9 @@ export const translations: Translations = {
     "zh-TW": "已複製 CSS。",
     ja: "CSS をコピーしました。",
     ko: "CSS를 복사했습니다.",
+    el: "Το CSS αντιγράφηκε.",
+    pl: "Skopiowano CSS.",
+    ru: "CSS скопирован.",
   },
   "editor.copyError": {
     en: "Could not copy CSS.",
@@ -1154,6 +1453,9 @@ export const translations: Translations = {
     "zh-TW": "無法複製 CSS。",
     ja: "CSS をコピーできませんでした。",
     ko: "CSS를 복사할 수 없습니다.",
+    el: "Δεν ήταν δυνατή η αντιγραφή του CSS.",
+    pl: "Nie udało się skopiować CSS.",
+    ru: "Не удалось скопировать CSS.",
   },
   "editor.discardSiteDraft": {
     en: "Reset this site and discard its unsaved CSS draft?",
@@ -1167,6 +1469,9 @@ export const translations: Translations = {
     "zh-TW": "要重設這個網站並捨棄未儲存的 CSS 草稿嗎？",
     ja: "このサイトの設定をリセットし、未保存の CSS 下書きを破棄しますか？",
     ko: "이 사이트의 설정을 초기화하고 저장하지 않은 CSS 초안을 버릴까요?",
+    el: "Επαναφορά αυτού του ιστότοπου και απόρριψη του μη αποθηκευμένου προχείρου CSS;",
+    pl: "Zresetować tę witrynę i odrzucić niezapisaną wersję roboczą CSS?",
+    ru: "Сбросить настройки этого сайта и удалить несохранённый черновик CSS?",
   },
   "editor.removeCssConfirm": {
     en: "Remove the saved CSS for this scope?",
@@ -1180,6 +1485,9 @@ export const translations: Translations = {
     "zh-TW": "要移除這個範圍已儲存的 CSS 嗎？",
     ja: "この適用範囲に保存した CSS を削除しますか？",
     ko: "이 범위에 저장된 CSS를 제거할까요?",
+    el: "Αφαίρεση του αποθηκευμένου CSS για αυτό το εύρος;",
+    pl: "Usunąć zapisany CSS dla tego zakresu?",
+    ru: "Удалить сохранённый CSS для этой области?",
   },
   "editor.fullEditorOpenError": {
     en: "Could not open the full editor. Try again.",
@@ -1193,6 +1501,9 @@ export const translations: Translations = {
     "zh-TW": "無法開啟完整編輯器。請再試一次。",
     ja: "フルサイズのエディターを開けませんでした。もう一度お試しください。",
     ko: "전체 편집기를 열 수 없습니다. 다시 시도하세요.",
+    el: "Δεν ήταν δυνατό το άνοιγμα του πλήρους επεξεργαστή. Δοκιμάστε ξανά.",
+    pl: "Nie udało się otworzyć pełnego edytora. Spróbuj ponownie.",
+    ru: "Не удалось открыть полноразмерный редактор. Попробуйте снова.",
   },
   "editor.fullEditorDraftError": {
     en: "Could not load the CSS drafts from the popup.",
@@ -1206,6 +1517,9 @@ export const translations: Translations = {
     "zh-TW": "無法載入彈出視窗中的 CSS 草稿。",
     ja: "ポップアップの CSS の下書きを読み込めませんでした。",
     ko: "팝업의 CSS 초안을 불러올 수 없습니다.",
+    el: "Δεν ήταν δυνατή η φόρτωση των προχείρων CSS από το αναδυόμενο παράθυρο.",
+    pl: "Nie udało się wczytać wersji roboczych CSS z wyskakującego okna.",
+    ru: "Не удалось загрузить черновики CSS из всплывающего окна.",
   },
   "editor.editingFor": {
     en: "Editing CSS for:",
@@ -1219,6 +1533,9 @@ export const translations: Translations = {
     "zh-TW": "正在編輯 CSS：",
     ja: "CSS の編集中：",
     ko: "CSS 편집 대상:",
+    el: "Επεξεργασία CSS για:",
+    pl: "Edycja CSS dla:",
+    ru: "Редактирование CSS для:",
   },
   "editor.cssPlaceholder": {
     en: "/* Custom CSS for this site */",
@@ -1232,6 +1549,9 @@ export const translations: Translations = {
     "zh-TW": "/* 這個網站的自訂 CSS */",
     ja: "/* このサイト用のカスタム CSS */",
     ko: "/* 이 사이트에 적용할 맞춤 CSS */",
+    el: "/* Προσαρμοσμένο CSS για αυτόν τον ιστότοπο */",
+    pl: "/* Własny CSS dla tej witryny */",
+    ru: "/* Пользовательский CSS для этого сайта */",
   },
   "editor.customCSS": {
     en: "Custom CSS",
@@ -1245,6 +1565,9 @@ export const translations: Translations = {
     "zh-TW": "自訂 CSS",
     ja: "カスタム CSS",
     ko: "맞춤 CSS",
+    el: "Προσαρμοσμένο CSS",
+    pl: "Własny CSS",
+    ru: "Пользовательский CSS",
   },
   "editor.format": {
     en: "Format",
@@ -1258,6 +1581,9 @@ export const translations: Translations = {
     "zh-TW": "整理格式",
     ja: "整形",
     ko: "코드 정리",
+    el: "Μορφοποίηση",
+    pl: "Formatuj",
+    ru: "Форматировать",
   },
   "editor.lines": {
     en: "{count} lines",
@@ -1271,6 +1597,9 @@ export const translations: Translations = {
     "zh-TW": "{count} 行",
     ja: "{count} 行",
     ko: "{count}줄",
+    el: "{count} γραμμές",
+    pl: "Wiersze: {count}",
+    ru: "Строк: {count}",
   },
   "editor.saveCss": {
     en: "Save CSS",
@@ -1284,6 +1613,9 @@ export const translations: Translations = {
     "zh-TW": "儲存 CSS",
     ja: "CSS を保存",
     ko: "CSS 저장",
+    el: "Αποθήκευση CSS",
+    pl: "Zapisz CSS",
+    ru: "Сохранить CSS",
   },
   "editor.saving": {
     en: "Saving…",
@@ -1297,6 +1629,9 @@ export const translations: Translations = {
     "zh-TW": "正在儲存…",
     ja: "保存中…",
     ko: "저장 중…",
+    el: "Αποθήκευση…",
+    pl: "Zapisywanie…",
+    ru: "Сохранение…",
   },
   "editor.removeCss": {
     en: "Remove CSS",
@@ -1310,6 +1645,9 @@ export const translations: Translations = {
     "zh-TW": "移除 CSS",
     ja: "CSS を削除",
     ko: "CSS 제거",
+    el: "Αφαίρεση CSS",
+    pl: "Usuń CSS",
+    ru: "Удалить CSS",
   },
   "editor.unsaved": {
     en: "You have unsaved changes",
@@ -1323,6 +1661,9 @@ export const translations: Translations = {
     "zh-TW": "你有未儲存的變更",
     ja: "未保存の変更があります",
     ko: "저장하지 않은 변경 사항이 있습니다",
+    el: "Έχετε μη αποθηκευμένες αλλαγές",
+    pl: "Masz niezapisane zmiany",
+    ru: "Есть несохранённые изменения",
   },
   "editor.includeSubdomains": {
     en: "Apply to subdomains",
@@ -1336,6 +1677,9 @@ export const translations: Translations = {
     "zh-TW": "套用至子網域",
     ja: "サブドメインにも適用",
     ko: "하위 도메인에 적용",
+    el: "Εφαρμογή σε υποτομείς",
+    pl: "Zastosuj do subdomen",
+    ru: "Применять к поддоменам",
   },
   "editor.includeSubdomainsHelp": {
     en: "When on, subdomains of {host} inherit these settings until they're customized on their own.",
@@ -1351,6 +1695,9 @@ export const translations: Translations = {
       "開啟後，{host} 的子網域會沿用這些設定，直到你為子網域另外儲存設定。",
     ja: "有効にすると、{host} のサブドメインは個別に設定するまでこの設定を継承します。",
     ko: "켜면 {host}의 하위 도메인은 별도로 설정할 때까지 이 설정을 상속합니다.",
+    el: "Όταν είναι ενεργό, οι υποτομείς του {host} κληρονομούν αυτές τις ρυθμίσεις μέχρι να προσαρμοστούν ξεχωριστά.",
+    pl: "Po włączeniu subdomeny {host} dziedziczą te ustawienia, dopóki nie zostaną skonfigurowane osobno.",
+    ru: "Когда включено, поддомены {host} наследуют эти настройки, пока для них не заданы собственные.",
   },
   "editor.resetHost": {
     en: "Reset site",
@@ -1364,8 +1711,10 @@ export const translations: Translations = {
     "zh-TW": "重設網站",
     ja: "サイト設定をリセット",
     ko: "사이트 설정 초기화",
+    el: "Επαναφορά ιστότοπου",
+    pl: "Resetuj witrynę",
+    ru: "Сбросить сайт",
   },
-
   "fonts.customFonts": {
     en: "Custom Fonts",
     es: "Fuentes personalizadas",
@@ -1378,6 +1727,9 @@ export const translations: Translations = {
     "zh-TW": "自訂字型",
     ja: "カスタムフォント",
     ko: "맞춤 글꼴",
+    el: "Προσαρμοσμένες γραμματοσειρές",
+    pl: "Własne czcionki",
+    ru: "Пользовательские шрифты",
   },
   "fonts.uploadedFonts": {
     en: "Uploaded fonts",
@@ -1391,6 +1743,9 @@ export const translations: Translations = {
     "zh-TW": "已上傳的字型",
     ja: "アップロード済みフォント",
     ko: "업로드한 글꼴",
+    el: "Μεταφορτωμένες γραμματοσειρές",
+    pl: "Przesłane czcionki",
+    ru: "Загруженные шрифты",
   },
   "fonts.uploadFont": {
     en: "Upload Font",
@@ -1404,6 +1759,9 @@ export const translations: Translations = {
     "zh-TW": "上傳字型",
     ja: "フォントをアップロード",
     ko: "글꼴 업로드",
+    el: "Μεταφόρτωση γραμματοσειράς",
+    pl: "Prześlij czcionkę",
+    ru: "Загрузить шрифт",
   },
   "fonts.uploading": {
     en: "Uploading…",
@@ -1417,6 +1775,9 @@ export const translations: Translations = {
     "zh-TW": "正在上傳…",
     ja: "アップロード中…",
     ko: "업로드 중…",
+    el: "Μεταφόρτωση…",
+    pl: "Przesyłanie…",
+    ru: "Загрузка…",
   },
   "fonts.supportedFormats": {
     en: "Supported formats: WOFF2, WOFF, TTF, OTF",
@@ -1430,6 +1791,9 @@ export const translations: Translations = {
     "zh-TW": "支援的格式：WOFF2、WOFF、TTF、OTF",
     ja: "対応形式：WOFF2、WOFF、TTF、OTF",
     ko: "지원 형식: WOFF2, WOFF, TTF, OTF",
+    el: "Υποστηριζόμενες μορφές: WOFF2, WOFF, TTF, OTF",
+    pl: "Obsługiwane formaty: WOFF2, WOFF, TTF, OTF",
+    ru: "Поддерживаемые форматы: WOFF2, WOFF, TTF, OTF",
   },
   "fonts.bundledTitle": {
     en: "Bundled fonts",
@@ -1443,6 +1807,9 @@ export const translations: Translations = {
     "zh-TW": "內建字型",
     ja: "同梱フォント",
     ko: "기본 제공 글꼴",
+    el: "Ενσωματωμένες γραμματοσειρές",
+    pl: "Wbudowane czcionki",
+    ru: "Встроенные шрифты",
   },
   "fonts.bundledSubtitle": {
     en: "These fonts ship with StyleShift and are always available.",
@@ -1456,6 +1823,9 @@ export const translations: Translations = {
     "zh-TW": "這些字型由 StyleShift 內建，隨時可用。",
     ja: "これらのフォントは StyleShift に同梱されており、常に利用できます。",
     ko: "이 글꼴은 StyleShift에서 기본으로 제공되며 언제든 사용할 수 있습니다.",
+    el: "Αυτές οι γραμματοσειρές περιλαμβάνονται στο StyleShift και είναι πάντα διαθέσιμες.",
+    pl: "Te czcionki są dołączone do StyleShift i są zawsze dostępne.",
+    ru: "Эти шрифты входят в состав StyleShift и доступны всегда.",
   },
   "fonts.libraryTitle": {
     en: "Font library",
@@ -1469,6 +1839,9 @@ export const translations: Translations = {
     "zh-TW": "字型庫",
     ja: "フォントライブラリ",
     ko: "글꼴 라이브러리",
+    el: "Βιβλιοθήκη γραμματοσειρών",
+    pl: "Biblioteka czcionek",
+    ru: "Библиотека шрифтов",
   },
   "fonts.librarySubtitle": {
     en: "Bundled and uploaded fonts stay on this device.",
@@ -1482,6 +1855,9 @@ export const translations: Translations = {
     "zh-TW": "內建和上傳的字型都儲存在這部裝置上。",
     ja: "同梱フォントとアップロード済みフォントはこの端末に保存されます。",
     ko: "기본 제공 글꼴과 업로드한 글꼴은 이 기기에 저장됩니다.",
+    el: "Οι ενσωματωμένες και μεταφορτωμένες γραμματοσειρές παραμένουν σε αυτή τη συσκευή.",
+    pl: "Wbudowane i przesłane czcionki pozostają na tym urządzeniu.",
+    ru: "Встроенные и загруженные шрифты хранятся только на этом устройстве.",
   },
   "fonts.search": {
     en: "Search fonts",
@@ -1495,6 +1871,9 @@ export const translations: Translations = {
     "zh-TW": "搜尋字型",
     ja: "フォントを検索",
     ko: "글꼴 검색",
+    el: "Αναζήτηση γραμματοσειρών",
+    pl: "Szukaj czcionek",
+    ru: "Поиск шрифтов",
   },
   "fonts.bundledStatus": {
     en: "Bundled",
@@ -1508,6 +1887,9 @@ export const translations: Translations = {
     "zh-TW": "內建",
     ja: "同梱",
     ko: "기본 제공",
+    el: "Ενσωματωμένη",
+    pl: "Wbudowana",
+    ru: "Встроенный",
   },
   "fonts.noBundledMatches": {
     en: "No bundled fonts match.",
@@ -1521,6 +1903,9 @@ export const translations: Translations = {
     "zh-TW": "找不到相符的內建字型。",
     ja: "一致する同梱フォントはありません。",
     ko: "검색에 일치하는 기본 제공 글꼴이 없습니다.",
+    el: "Δεν ταιριάζουν ενσωματωμένες γραμματοσειρές.",
+    pl: "Brak pasujących wbudowanych czcionek.",
+    ru: "Нет подходящих встроенных шрифтов.",
   },
   "fonts.noUploadedMatches": {
     en: "No uploaded fonts match.",
@@ -1534,6 +1919,9 @@ export const translations: Translations = {
     "zh-TW": "找不到相符的已上傳字型。",
     ja: "一致するアップロード済みフォントはありません。",
     ko: "검색에 일치하는 업로드 글꼴이 없습니다.",
+    el: "Δεν ταιριάζουν μεταφορτωμένες γραμματοσειρές.",
+    pl: "Brak pasujących przesłanych czcionek.",
+    ru: "Нет подходящих загруженных шрифтов.",
   },
   "fonts.unsupportedFormat": {
     en: "{name} is not a supported font file.",
@@ -1547,6 +1935,9 @@ export const translations: Translations = {
     "zh-TW": "{name} 不是受支援的字型檔案。",
     ja: "{name} は対応していないフォントファイルです。",
     ko: "{name}은(는) 지원하지 않는 글꼴 파일입니다.",
+    el: "Το {name} δεν είναι υποστηριζόμενο αρχείο γραμματοσειράς.",
+    pl: "{name} nie jest obsługiwanym plikiem czcionki.",
+    ru: "{name} не является поддерживаемым файлом шрифта.",
   },
   "fonts.uploadSuccess": {
     en: "Uploaded {count} font file(s).",
@@ -1560,6 +1951,9 @@ export const translations: Translations = {
     "zh-TW": "已上傳 {count} 個字型檔案。",
     ja: "フォントファイルを {count} 件アップロードしました。",
     ko: "글꼴 파일 {count}개를 업로드했습니다.",
+    el: "Μεταφορτώθηκαν αρχεία γραμματοσειράς: {count}.",
+    pl: "Przesłano pliki czcionek: {count}.",
+    ru: "Загружено файлов шрифтов: {count}.",
   },
   "fonts.uploadError": {
     en: "The font could not be uploaded.",
@@ -1573,6 +1967,9 @@ export const translations: Translations = {
     "zh-TW": "無法上傳字型。",
     ja: "フォントをアップロードできませんでした。",
     ko: "글꼴을 업로드할 수 없습니다.",
+    el: "Δεν ήταν δυνατή η μεταφόρτωση της γραμματοσειράς.",
+    pl: "Nie udało się przesłać czcionki.",
+    ru: "Не удалось загрузить шрифт.",
   },
   "fonts.deleteSuccess": {
     en: "Uploaded font deleted.",
@@ -1586,6 +1983,9 @@ export const translations: Translations = {
     "zh-TW": "已刪除上傳的字型。",
     ja: "アップロード済みフォントを削除しました。",
     ko: "업로드한 글꼴을 삭제했습니다.",
+    el: "Η μεταφορτωμένη γραμματοσειρά διαγράφηκε.",
+    pl: "Usunięto przesłaną czcionkę.",
+    ru: "Загруженный шрифт удалён.",
   },
   "fonts.deleteError": {
     en: "The uploaded font could not be deleted.",
@@ -1599,6 +1999,9 @@ export const translations: Translations = {
     "zh-TW": "無法刪除上傳的字型。",
     ja: "アップロード済みフォントを削除できませんでした。",
     ko: "업로드한 글꼴을 삭제할 수 없습니다.",
+    el: "Δεν ήταν δυνατή η διαγραφή της μεταφορτωμένης γραμματοσειράς.",
+    pl: "Nie udało się usunąć przesłanej czcionki.",
+    ru: "Не удалось удалить загруженный шрифт.",
   },
   "fonts.deleteFont": {
     en: "Delete {name}",
@@ -1612,8 +2015,10 @@ export const translations: Translations = {
     "zh-TW": "刪除 {name}",
     ja: "{name} を削除",
     ko: "{name} 삭제",
+    el: "Διαγραφή {name}",
+    pl: "Usuń {name}",
+    ru: "Удалить {name}",
   },
-
   "settings.theme": {
     en: "Theme",
     es: "Tema",
@@ -1626,6 +2031,9 @@ export const translations: Translations = {
     "zh-TW": "主題",
     ja: "テーマ",
     ko: "테마",
+    el: "Θέμα",
+    pl: "Motyw",
+    ru: "Тема",
   },
   "settings.themeHelp": {
     en: "Choose how StyleShift looks, or follow your system setting.",
@@ -1640,6 +2048,9 @@ export const translations: Translations = {
     "zh-TW": "選擇 StyleShift 的外觀，或沿用系統設定。",
     ja: "StyleShift の外観を選ぶか、システム設定に合わせます。",
     ko: "StyleShift의 모양을 선택하거나 시스템 설정을 따르세요.",
+    el: "Επιλέξτε την εμφάνιση του StyleShift ή ακολουθήστε τη ρύθμιση του συστήματός σας.",
+    pl: "Wybierz wygląd StyleShift albo dopasuj go do ustawień systemu.",
+    ru: "Выберите оформление StyleShift или используйте системную тему.",
   },
   "settings.themeLight": {
     en: "Light",
@@ -1653,6 +2064,9 @@ export const translations: Translations = {
     "zh-TW": "淺色",
     ja: "ライト",
     ko: "밝게",
+    el: "Ανοιχτό",
+    pl: "Jasny",
+    ru: "Светлая",
   },
   "settings.themeDark": {
     en: "Dark",
@@ -1666,6 +2080,9 @@ export const translations: Translations = {
     "zh-TW": "深色",
     ja: "ダーク",
     ko: "어둡게",
+    el: "Σκούρο",
+    pl: "Ciemny",
+    ru: "Тёмная",
   },
   "settings.themeSystem": {
     en: "System",
@@ -1679,6 +2096,9 @@ export const translations: Translations = {
     "zh-TW": "沿用系統",
     ja: "システムに合わせる",
     ko: "시스템 설정",
+    el: "Σύστημα",
+    pl: "Systemowy",
+    ru: "Системная",
   },
   "settings.language": {
     en: "Language",
@@ -1692,6 +2112,9 @@ export const translations: Translations = {
     "zh-TW": "語言",
     ja: "言語",
     ko: "언어",
+    el: "Γλώσσα",
+    pl: "Język",
+    ru: "Язык",
   },
   "settings.languageHelp": {
     en: "Choose the language for the StyleShift interface.",
@@ -1705,6 +2128,9 @@ export const translations: Translations = {
     "zh-TW": "選擇 StyleShift 界面的語言。",
     ja: "StyleShift の表示言語を選びます。",
     ko: "StyleShift 인터페이스 언어를 선택하세요.",
+    el: "Επιλέξτε τη γλώσσα για τη διεπαφή του StyleShift.",
+    pl: "Wybierz język interfejsu StyleShift.",
+    ru: "Выберите язык интерфейса StyleShift.",
   },
   "settings.manageSites": {
     en: "Manage sites & backups",
@@ -1718,6 +2144,9 @@ export const translations: Translations = {
     "zh-TW": "管理網站與備份",
     ja: "サイトとバックアップの管理",
     ko: "사이트 및 백업 관리",
+    el: "Διαχείριση ιστότοπων και αντιγράφων ασφαλείας",
+    pl: "Zarządzaj witrynami i kopiami zapasowymi",
+    ru: "Управление сайтами и резервными копиями",
   },
   "settings.manageSitesHelp": {
     en: "Open the full settings page to see every customized site, or to export/import your settings.",
@@ -1732,6 +2161,9 @@ export const translations: Translations = {
     "zh-TW": "開啟完整設定頁面，查看自訂的網站，或匯出及匯入設定。",
     ja: "設定ページを開いて、カスタマイズしたサイトの一覧を表示したり、設定をエクスポートまたはインポートしたりできます。",
     ko: "설정 페이지에서 맞춤 설정한 모든 사이트를 확인하거나 설정을 내보내고 가져올 수 있습니다.",
+    el: "Ανοίξτε την πλήρη σελίδα ρυθμίσεων για να δείτε όλους τους προσαρμοσμένους ιστότοπους ή για εξαγωγή/εισαγωγή των ρυθμίσεών σας.",
+    pl: "Otwórz pełną stronę ustawień, aby zobaczyć wszystkie dostosowane witryny albo wyeksportować lub zaimportować ustawienia.",
+    ru: "Откройте полную страницу настроек, чтобы просмотреть все настроенные сайты или выполнить экспорт и импорт настроек.",
   },
   "settings.autoEnableAllSites": {
     en: "Enable for every website",
@@ -1745,6 +2177,9 @@ export const translations: Translations = {
     "zh-TW": "為所有網站啟用",
     ja: "すべてのサイトで有効にする",
     ko: "모든 사이트에서 활성화",
+    el: "Ενεργοποίηση για κάθε ιστότοπο",
+    pl: "Włącz dla każdej witryny",
+    ru: "Включить для всех сайтов",
   },
   "settings.autoEnableAllSitesHelp": {
     en: "Automatically apply fonts to every website you visit, not just the pre-activated ones.",
@@ -1759,6 +2194,9 @@ export const translations: Translations = {
     "zh-TW": "自動將字型套用至你造訪的所有網站，包括原先未啟用的網站。",
     ja: "初期状態で有効なサイト以外でも、訪問するすべてのサイトにフォントを自動で適用します。",
     ko: "기본으로 활성화된 사이트를 포함해 방문하는 모든 사이트에 글꼴을 자동으로 적용합니다.",
+    el: "Εφαρμόστε αυτόματα τις γραμματοσειρές σε κάθε ιστότοπο που επισκέπτεστε, όχι μόνο στους προενεργοποιημένους.",
+    pl: "Automatycznie stosuj czcionki na każdej odwiedzanej witrynie, nie tylko na wstępnie włączonych.",
+    ru: "Автоматически применять шрифты ко всем посещаемым сайтам, а не только к предварительно включённым.",
   },
   "settings.enableStyleShift": {
     en: "Enable StyleShift",
@@ -1772,8 +2210,10 @@ export const translations: Translations = {
     "zh-TW": "啟用 StyleShift",
     ja: "StyleShift を有効にする",
     ko: "StyleShift 활성화",
+    el: "Ενεργοποίηση StyleShift",
+    pl: "Włącz StyleShift",
+    ru: "Включить StyleShift",
   },
-
   "tabs.fonts": {
     en: "Fonts",
     es: "Fuentes",
@@ -1786,6 +2226,9 @@ export const translations: Translations = {
     "zh-TW": "字型",
     ja: "フォント",
     ko: "글꼴",
+    el: "Γραμματοσειρές",
+    pl: "Czcionki",
+    ru: "Шрифты",
   },
   "tabs.upload": {
     en: "Upload",
@@ -1799,6 +2242,9 @@ export const translations: Translations = {
     "zh-TW": "上傳",
     ja: "アップロード",
     ko: "업로드",
+    el: "Μεταφόρτωση",
+    pl: "Prześlij",
+    ru: "Загрузить",
   },
   "tabs.library": {
     en: "Library",
@@ -1812,6 +2258,9 @@ export const translations: Translations = {
     "zh-TW": "字型庫",
     ja: "ライブラリ",
     ko: "라이브러리",
+    el: "Βιβλιοθήκη",
+    pl: "Biblioteka",
+    ru: "Библиотека",
   },
   "tabs.settings": {
     en: "Settings",
@@ -1825,6 +2274,9 @@ export const translations: Translations = {
     "zh-TW": "設定",
     ja: "設定",
     ko: "설정",
+    el: "Ρυθμίσεις",
+    pl: "Ustawienia",
+    ru: "Настройки",
   },
   "tabs.css": {
     en: "CSS",
@@ -1838,6 +2290,9 @@ export const translations: Translations = {
     "zh-TW": "CSS",
     ja: "CSS",
     ko: "CSS",
+    el: "CSS",
+    pl: "CSS",
+    ru: "CSS",
   },
   "tabs.about": {
     en: "About",
@@ -1851,8 +2306,10 @@ export const translations: Translations = {
     "zh-TW": "關於",
     ja: "概要",
     ko: "정보",
+    el: "Σχετικά",
+    pl: "O rozszerzeniu",
+    ru: "О расширении",
   },
-
   "about.description": {
     en: "Customize fonts and styles on supported websites. Choose bundled fonts or upload your own, then apply them globally or per site. Your settings and uploaded fonts stay on your device.",
     es: "Personaliza las fuentes y los estilos de los sitios compatibles. Elige fuentes incluidas o sube las tuyas y aplícalas a todos los sitios o a uno en concreto. Los ajustes y las fuentes subidas se guardan en tu dispositivo.",
@@ -1867,6 +2324,9 @@ export const translations: Translations = {
       "自訂支援網站的字型與樣式。選用內建字型或上傳自己的字型，再套用至所有網站或個別網站。設定和上傳的字型都儲存在你的裝置上。",
     ja: "対応するサイトのフォントやスタイルを変更できます。同梱フォントを選ぶか、お持ちのフォントをアップロードして、すべてのサイトまたは個別のサイトに適用します。設定とアップロード済みフォントは端末に保存されます。",
     ko: "지원되는 사이트의 글꼴과 스타일을 바꿔 보세요. 기본 제공 글꼴을 선택하거나 직접 업로드하여 모든 사이트 또는 특정 사이트에 적용할 수 있습니다. 설정과 업로드한 글꼴은 기기에 저장됩니다.",
+    el: "Προσαρμόστε γραμματοσειρές και στυλ σε υποστηριζόμενους ιστότοπους. Επιλέξτε ενσωματωμένες γραμματοσειρές ή μεταφορτώστε τις δικές σας και εφαρμόστε τες καθολικά ή ανά ιστότοπο. Οι ρυθμίσεις και οι μεταφορτωμένες γραμματοσειρές σας παραμένουν στη συσκευή σας.",
+    pl: "Dostosowuj czcionki i style na obsługiwanych witrynach. Wybieraj wbudowane czcionki lub przesyłaj własne i stosuj je globalnie albo dla wybranych witryn. Twoje ustawienia i przesłane czcionki pozostają na urządzeniu.",
+    ru: "Настраивайте шрифты и стили на поддерживаемых сайтах. Выбирайте встроенные шрифты или загружайте свои и применяйте их глобально или для отдельных сайтов. Ваши настройки и загруженные шрифты хранятся на вашем устройстве.",
   },
   "about.madeBy": {
     en: "Made by",
@@ -1880,6 +2340,9 @@ export const translations: Translations = {
     "zh-TW": "開發者",
     ja: "開発者",
     ko: "개발자",
+    el: "Δημιουργήθηκε από",
+    pl: "Autor",
+    ru: "Автор",
   },
   "about.contact": {
     en: "Contact",
@@ -1893,8 +2356,10 @@ export const translations: Translations = {
     "zh-TW": "聯絡方式",
     ja: "お問い合わせ",
     ko: "문의",
+    el: "Επικοινωνία",
+    pl: "Kontakt",
+    ru: "Контакты",
   },
-
   "options.title": {
     en: "StyleShift Settings",
     es: "Configuración de StyleShift",
@@ -1907,6 +2372,9 @@ export const translations: Translations = {
     "zh-TW": "StyleShift 設定",
     ja: "StyleShift の設定",
     ko: "StyleShift 설정",
+    el: "Ρυθμίσεις StyleShift",
+    pl: "Ustawienia StyleShift",
+    ru: "Настройки StyleShift",
   },
   "options.minFontSizeTitle": {
     en: "Minimum font size",
@@ -1920,6 +2388,9 @@ export const translations: Translations = {
     "zh-TW": "最小字型大小",
     ja: "最小フォントサイズ",
     ko: "최소 글꼴 크기",
+    el: "Ελάχιστο μέγεθος γραμματοσειράς",
+    pl: "Minimalny rozmiar czcionki",
+    ru: "Минимальный размер шрифта",
   },
   "options.minFontSizeHelp": {
     en: "Chrome enlarges text below this size on all sites, even when the StyleShift master switch is off.",
@@ -1935,6 +2406,9 @@ export const translations: Translations = {
       "即使 StyleShift 的總開關已關閉，Chrome 仍會在所有網站上放大低於此設定的文字。",
     ja: "StyleShift のメインスイッチがオフでも、Chrome はすべてのサイトでこのサイズより小さい文字を拡大します。",
     ko: "StyleShift의 전체 스위치를 꺼도 Chrome은 모든 사이트에서 설정한 크기보다 작은 글자를 확대합니다.",
+    el: "Το Chrome μεγεθύνει το κείμενο κάτω από αυτό το μέγεθος σε όλους τους ιστότοπους, ακόμη και όταν ο κεντρικός διακόπτης του StyleShift είναι ανενεργός.",
+    pl: "Chrome powiększa tekst mniejszy niż ten rozmiar na wszystkich witrynach, nawet gdy główny przełącznik StyleShift jest wyłączony.",
+    ru: "Chrome увеличивает текст меньше этого размера на всех сайтах, даже когда главный переключатель StyleShift выключен.",
   },
   "options.minFontSizeLabel": {
     en: "Size",
@@ -1948,6 +2422,9 @@ export const translations: Translations = {
     "zh-TW": "大小",
     ja: "サイズ",
     ko: "크기",
+    el: "Μέγεθος",
+    pl: "Rozmiar",
+    ru: "Размер",
   },
   "options.turnOff": {
     en: "Turn off",
@@ -1961,8 +2438,10 @@ export const translations: Translations = {
     "zh-TW": "關閉",
     ja: "無効にする",
     ko: "끄기",
+    el: "Απενεργοποίηση",
+    pl: "Wyłącz",
+    ru: "Отключить",
   },
-
   "options.backupTitle": {
     en: "Backup",
     es: "Copia de seguridad",
@@ -1975,6 +2454,9 @@ export const translations: Translations = {
     "zh-TW": "備份",
     ja: "バックアップ",
     ko: "백업",
+    el: "Αντίγραφο ασφαλείας",
+    pl: "Kopia zapasowa",
+    ru: "Резервная копия",
   },
   "options.backupHelp": {
     en: "Export settings and CSS to a file, with the option to include uploaded fonts. You can restore them from a backup file.",
@@ -1990,6 +2472,9 @@ export const translations: Translations = {
       "將設定與 CSS 匯出成檔案，也可以選擇包含已上傳的字型。這些內容可從備份檔還原。",
     ja: "設定と CSS をファイルにエクスポートできます。アップロード済みフォントも含められます。バックアップファイルから復元できます。",
     ko: "설정과 CSS를 파일로 내보낼 수 있습니다. 필요한 경우 업로드한 글꼴도 포함할 수 있습니다. 백업 파일에서 복원할 수 있습니다.",
+    el: "Εξαγάγετε τις ρυθμίσεις και το CSS σε ένα αρχείο, με επιλογή συμπερίληψης των μεταφορτωμένων γραμματοσειρών. Μπορείτε να τα επαναφέρετε από ένα αρχείο αντιγράφου ασφαλείας.",
+    pl: "Wyeksportuj ustawienia i CSS do pliku, opcjonalnie razem z przesłanymi czcionkami. Możesz je potem przywrócić z pliku kopii zapasowej.",
+    ru: "Экспортируйте настройки и CSS в файл, при желании включив загруженные шрифты. Их можно восстановить из файла резервной копии.",
   },
   "options.exportSettings": {
     en: "Export settings",
@@ -2003,6 +2488,9 @@ export const translations: Translations = {
     "zh-TW": "匯出設定",
     ja: "設定をエクスポート",
     ko: "설정 내보내기",
+    el: "Εξαγωγή ρυθμίσεων",
+    pl: "Eksportuj ustawienia",
+    ru: "Экспортировать настройки",
   },
   "options.exportIncludeFonts": {
     en: "Include uploaded custom fonts (can be large)",
@@ -2016,6 +2504,9 @@ export const translations: Translations = {
     "zh-TW": "包含已上傳的字型（檔案可能較大）",
     ja: "アップロード済みフォントを含める（ファイルが大きくなることがあります）",
     ko: "업로드한 글꼴 포함(파일이 커질 수 있음)",
+    el: "Συμπερίληψη μεταφορτωμένων προσαρμοσμένων γραμματοσειρών (μπορεί να είναι μεγάλο)",
+    pl: "Dołącz przesłane własne czcionki (plik może być duży)",
+    ru: "Включить загруженные пользовательские шрифты (файл может быть большим)",
   },
   "options.exportSizeEstimate": {
     en: "File size: {size}",
@@ -2029,6 +2520,9 @@ export const translations: Translations = {
     "zh-TW": "檔案大小：{size}",
     ja: "ファイルサイズ：{size}",
     ko: "파일 크기: {size}",
+    el: "Μέγεθος αρχείου: {size}",
+    pl: "Rozmiar pliku: {size}",
+    ru: "Размер файла: {size}",
   },
   "options.exportDownload": {
     en: "Download",
@@ -2042,6 +2536,9 @@ export const translations: Translations = {
     "zh-TW": "下載",
     ja: "ダウンロード",
     ko: "다운로드",
+    el: "Λήψη",
+    pl: "Pobierz",
+    ru: "Скачать",
   },
   "options.importTitle": {
     en: "Import",
@@ -2055,6 +2552,9 @@ export const translations: Translations = {
     "zh-TW": "匯入",
     ja: "インポート",
     ko: "가져오기",
+    el: "Εισαγωγή",
+    pl: "Importuj",
+    ru: "Импорт",
   },
   "options.importHelp": {
     en: "Choose a StyleShift backup file to preview before applying it.",
@@ -2069,6 +2569,9 @@ export const translations: Translations = {
     "zh-TW": "選擇 StyleShift 備份檔，在匯入前先預覽內容。",
     ja: "StyleShift のバックアップファイルを選び、インポート前に内容を確認します。",
     ko: "StyleShift 백업 파일을 선택하여 가져오기 전에 내용을 확인하세요.",
+    el: "Επιλέξτε ένα αρχείο αντιγράφου ασφαλείας StyleShift για προεπισκόπηση πριν την εφαρμογή του.",
+    pl: "Wybierz plik kopii zapasowej StyleShift, aby podejrzeć zmiany przed zastosowaniem.",
+    ru: "Выберите файл резервной копии StyleShift для предпросмотра перед применением.",
   },
   "options.chooseFile": {
     en: "Choose file…",
@@ -2082,6 +2585,9 @@ export const translations: Translations = {
     "zh-TW": "選擇檔案…",
     ja: "ファイルを選択…",
     ko: "파일 선택…",
+    el: "Επιλογή αρχείου…",
+    pl: "Wybierz plik…",
+    ru: "Выбрать файл…",
   },
   "options.importModeMerge": {
     en: "Merge (recommended)",
@@ -2095,6 +2601,9 @@ export const translations: Translations = {
     "zh-TW": "合併（推薦）",
     ja: "統合（推奨）",
     ko: "병합(권장)",
+    el: "Συγχώνευση (συνιστάται)",
+    pl: "Połącz (zalecane)",
+    ru: "Объединить (рекомендуется)",
   },
   "options.importModeReplace": {
     en: "Replace everything",
@@ -2108,6 +2617,9 @@ export const translations: Translations = {
     "zh-TW": "替換全部",
     ja: "すべて置き換える",
     ko: "모두 바꾸기",
+    el: "Αντικατάσταση όλων",
+    pl: "Zastąp wszystko",
+    ru: "Заменить всё",
   },
   "options.importMode": {
     en: "Restore mode",
@@ -2121,6 +2633,9 @@ export const translations: Translations = {
     "zh-TW": "還原模式",
     ja: "復元方法",
     ko: "복원 방식",
+    el: "Λειτουργία επαναφοράς",
+    pl: "Tryb przywracania",
+    ru: "Режим восстановления",
   },
   "options.importWillApply": {
     en: "Will apply",
@@ -2134,6 +2649,9 @@ export const translations: Translations = {
     "zh-TW": "將套用",
     ja: "適用予定",
     ko: "적용 예정",
+    el: "Θα εφαρμοστούν",
+    pl: "Zostanie zastosowane",
+    ru: "Будет применено",
   },
   "options.importWillRemove": {
     en: "Will remove",
@@ -2147,6 +2665,9 @@ export const translations: Translations = {
     "zh-TW": "將移除",
     ja: "削除予定",
     ko: "삭제 예정",
+    el: "Θα αφαιρεθούν",
+    pl: "Zostanie usunięte",
+    ru: "Будет удалено",
   },
   "options.importApplied": {
     en: "Applied",
@@ -2160,6 +2681,9 @@ export const translations: Translations = {
     "zh-TW": "已套用",
     ja: "適用済み",
     ko: "적용됨",
+    el: "Εφαρμόστηκαν",
+    pl: "Zastosowano",
+    ru: "Применено",
   },
   "options.importRemoved": {
     en: "Removed",
@@ -2173,6 +2697,9 @@ export const translations: Translations = {
     "zh-TW": "已移除",
     ja: "削除済み",
     ko: "삭제됨",
+    el: "Αφαιρέθηκαν",
+    pl: "Usunięto",
+    ru: "Удалено",
   },
   "options.importSkipped": {
     en: "Skipped",
@@ -2186,6 +2713,9 @@ export const translations: Translations = {
     "zh-TW": "已略過",
     ja: "スキップ済み",
     ko: "건너뜀",
+    el: "Παραλείφθηκαν",
+    pl: "Pominięto",
+    ru: "Пропущено",
   },
   "options.importStylesheets": {
     en: "Stylesheets",
@@ -2199,6 +2729,9 @@ export const translations: Translations = {
     "zh-TW": "樣式表",
     ja: "スタイルシート",
     ko: "스타일시트",
+    el: "Φύλλα στυλ",
+    pl: "Arkusze stylów",
+    ru: "Таблицы стилей",
   },
   "options.importSavedTextFonts": {
     en: "Saved text fonts",
@@ -2212,6 +2745,9 @@ export const translations: Translations = {
     "zh-TW": "已儲存的文字字型",
     ja: "保存済みのテキストフォント",
     ko: "저장된 텍스트 글꼴",
+    el: "Αποθηκευμένες γραμματοσειρές κειμένου",
+    pl: "Zapisane czcionki tekstu",
+    ru: "Сохранённые шрифты текста",
   },
   "options.importSavedCodeFonts": {
     en: "Saved code fonts",
@@ -2225,6 +2761,9 @@ export const translations: Translations = {
     "zh-TW": "已儲存的程式碼字型",
     ja: "保存済みのコードフォント",
     ko: "저장된 코드 글꼴",
+    el: "Αποθηκευμένες γραμματοσειρές κώδικα",
+    pl: "Zapisane czcionki kodu",
+    ru: "Сохранённые шрифты кода",
   },
   "options.importItemCount": {
     en: "{label} ({count})",
@@ -2238,6 +2777,9 @@ export const translations: Translations = {
     "zh-TW": "{label}（{count}）",
     ja: "{label}（{count}）",
     ko: "{label}({count})",
+    el: "{label} ({count})",
+    pl: "{label} ({count})",
+    ru: "{label} ({count})",
   },
   "options.importNoChanges": {
     en: "No changes to apply.",
@@ -2251,6 +2793,9 @@ export const translations: Translations = {
     "zh-TW": "沒有要套用的變更。",
     ja: "適用する変更はありません。",
     ko: "적용할 변경 사항이 없습니다.",
+    el: "Δεν υπάρχουν αλλαγές για εφαρμογή.",
+    pl: "Brak zmian do zastosowania.",
+    ru: "Нет изменений для применения.",
   },
   "options.importing": {
     en: "Importing…",
@@ -2264,6 +2809,9 @@ export const translations: Translations = {
     "zh-TW": "正在匯入…",
     ja: "インポート中…",
     ko: "가져오는 중…",
+    el: "Εισαγωγή…",
+    pl: "Importowanie…",
+    ru: "Импорт…",
   },
   "options.importComplete": {
     en: "Import complete.",
@@ -2277,6 +2825,9 @@ export const translations: Translations = {
     "zh-TW": "匯入完成。",
     ja: "インポートが完了しました。",
     ko: "가져오기가 완료되었습니다。",
+    el: "Η εισαγωγή ολοκληρώθηκε.",
+    pl: "Import zakończony.",
+    ru: "Импорт завершён.",
   },
   "options.importWarnings": {
     en: "Some entries in this file were invalid and will be skipped:",
@@ -2290,6 +2841,9 @@ export const translations: Translations = {
     "zh-TW": "檔案中以下項目無效，將略過：",
     ja: "以下の無効な項目はスキップされます：",
     ko: "다음의 유효하지 않은 항목은 건너뜁니다.",
+    el: "Ορισμένες καταχωρίσεις σε αυτό το αρχείο δεν ήταν έγκυρες και θα παραλειφθούν:",
+    pl: "Niektóre wpisy w tym pliku są nieprawidłowe i zostaną pominięte:",
+    ru: "Некоторые записи в этом файле некорректны и будут пропущены:",
   },
   "options.importConfirm": {
     en: "Import",
@@ -2303,6 +2857,9 @@ export const translations: Translations = {
     "zh-TW": "匯入",
     ja: "インポート",
     ko: "가져오기",
+    el: "Εισαγωγή",
+    pl: "Importuj",
+    ru: "Импортировать",
   },
   "options.importDiscardDrafts": {
     en: "Import this backup and discard unsaved CSS drafts?",
@@ -2316,6 +2873,9 @@ export const translations: Translations = {
     "zh-TW": "匯入此備份並放棄未儲存的 CSS 草稿？",
     ja: "このバックアップをインポートして、未保存の CSS 下書きを破棄しますか？",
     ko: "이 백업을 가져오고 저장하지 않은 CSS 초안을 버릴까요?",
+    el: "Εισαγωγή αυτού του αντιγράφου ασφαλείας και απόρριψη των μη αποθηκευμένων προχείρων CSS;",
+    pl: "Zaimportować tę kopię zapasową i odrzucić niezapisane wersje robocze CSS?",
+    ru: "Импортировать эту резервную копию и удалить несохранённые черновики CSS?",
   },
   "options.importReadError": {
     en: "Could not read this backup file. Choose it again.",
@@ -2329,6 +2889,9 @@ export const translations: Translations = {
     "zh-TW": "無法讀取備份檔，請重新選擇。",
     ja: "バックアップファイルを読み込めませんでした。もう一度選択してください。",
     ko: "백업 파일을 읽을 수 없습니다. 다시 선택하세요.",
+    el: "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου αντιγράφου ασφαλείας. Επιλέξτε το ξανά.",
+    pl: "Nie udało się odczytać pliku kopii zapasowej. Wybierz go ponownie.",
+    ru: "Не удалось прочитать файл резервной копии. Выберите его снова.",
   },
   "options.importErrorInvalidJson": {
     en: "This file isn't valid JSON.",
@@ -2342,6 +2905,9 @@ export const translations: Translations = {
     "zh-TW": "這個檔案不是有效的 JSON。",
     ja: "ファイルに有効な JSON が含まれていません。",
     ko: "파일에 유효한 JSON이 없습니다.",
+    el: "Αυτό το αρχείο δεν είναι έγκυρο JSON.",
+    pl: "Ten plik nie jest prawidłowym plikiem JSON.",
+    ru: "Этот файл не является корректным JSON.",
   },
   "options.importErrorNotABackup": {
     en: "This file isn't a StyleShift backup.",
@@ -2355,6 +2921,9 @@ export const translations: Translations = {
     "zh-TW": "這個檔案不是 StyleShift 備份檔。",
     ja: "このファイルは StyleShift のバックアップではありません。",
     ko: "이 파일은 StyleShift 백업이 아닙니다.",
+    el: "Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του StyleShift.",
+    pl: "Ten plik nie jest kopią zapasową StyleShift.",
+    ru: "Этот файл не является резервной копией StyleShift.",
   },
   "options.importErrorUnsupportedVersion": {
     en: "This backup was made by a newer version of StyleShift and can't be imported here.",
@@ -2369,6 +2938,9 @@ export const translations: Translations = {
     "zh-TW": "這份備份由較新版本的 StyleShift 建立，無法在此匯入。",
     ja: "このバックアップは新しいバージョンの StyleShift で作成されているため、ここではインポートできません。",
     ko: "이 백업은 더 최신 버전의 StyleShift에서 만들었으므로 여기서 가져올 수 없습니다.",
+    el: "Αυτό το αντίγραφο ασφαλείας δημιουργήθηκε από νεότερη έκδοση του StyleShift και δεν μπορεί να εισαχθεί εδώ.",
+    pl: "Ta kopia zapasowa pochodzi z nowszej wersji StyleShift i nie można jej tu zaimportować.",
+    ru: "Эта резервная копия создана в более новой версии StyleShift и не может быть импортирована сюда.",
   },
   "options.importErrorApplyFailed": {
     en: "Import failed. Some changes may have been applied. Review your settings before trying again.",
@@ -2383,6 +2955,9 @@ export const translations: Translations = {
     "zh-TW": "匯入失敗。部分變更可能已套用。請先檢查設定，再重試。",
     ja: "インポートできませんでした。一部の変更が適用された可能性があります。設定を確認してから、もう一度お試しください。",
     ko: "가져오지 못했습니다. 일부 변경 사항이 적용되었을 수 있습니다. 다시 시도하기 전에 설정을 확인하세요.",
+    el: "Η εισαγωγή απέτυχε. Ορισμένες αλλαγές ενδέχεται να έχουν εφαρμοστεί. Ελέγξτε τις ρυθμίσεις σας πριν δοκιμάσετε ξανά.",
+    pl: "Import nie powiódł się. Część zmian mogła zostać zastosowana. Sprawdź ustawienia przed ponowną próbą.",
+    ru: "Не удалось выполнить импорт. Часть изменений могла примениться. Проверьте настройки перед повторной попыткой.",
   },
   "options.exportError": {
     en: "Export failed. Try again.",
@@ -2396,6 +2971,9 @@ export const translations: Translations = {
     "zh-TW": "匯出失敗，請重試。",
     ja: "エクスポートできませんでした。もう一度お試しください。",
     ko: "내보내지 못했습니다. 다시 시도하세요.",
+    el: "Η εξαγωγή απέτυχε. Δοκιμάστε ξανά.",
+    pl: "Eksport nie powiódł się. Spróbuj ponownie.",
+    ru: "Не удалось выполнить экспорт. Попробуйте снова.",
   },
   "options.sitesTitle": {
     en: "Customized sites",
@@ -2409,6 +2987,9 @@ export const translations: Translations = {
     "zh-TW": "自訂網站",
     ja: "カスタマイズしたサイト",
     ko: "맞춤 설정한 사이트",
+    el: "Προσαρμοσμένοι ιστότοποι",
+    pl: "Dostosowane witryny",
+    ru: "Настроенные сайты",
   },
   "options.sitesHelp": {
     en: "Every site with its own font or CSS. A site inheriting from a parent domain doesn't get its own row until it's customized.",
@@ -2424,6 +3005,9 @@ export const translations: Translations = {
       "列出個別設定字型或 CSS 的網站。沿用上層網域設定的網站，會在個別設定後才列出。",
     ja: "個別のフォントや CSS が設定されたサイトを表示します。親ドメインの設定を継承するサイトは、個別に設定すると表示されます。",
     ko: "고유한 글꼴이나 CSS가 있는 사이트를 표시합니다. 상위 도메인에서 설정을 상속한 사이트는 개별 설정을 저장하면 목록에 표시됩니다.",
+    el: "Κάθε ιστότοπος με δική του γραμματοσειρά ή CSS. Ένας ιστότοπος που κληρονομεί από γονικό τομέα δεν αποκτά δική του γραμμή μέχρι να προσαρμοστεί.",
+    pl: "Każda witryna z własną czcionką lub CSS. Witryna dziedzicząca po domenie nadrzędnej pojawia się na liście dopiero po własnej konfiguracji.",
+    ru: "Каждый сайт со своим шрифтом или CSS. Сайт, наследующий настройки от родительского домена, не отображается отдельно, пока не получит собственные настройки.",
   },
   "options.sitesEmpty": {
     en: "No sites customized yet.",
@@ -2437,6 +3021,9 @@ export const translations: Translations = {
     "zh-TW": "尚未自訂任何網站。",
     ja: "カスタマイズしたサイトはまだありません。",
     ko: "아직 맞춤 설정한 사이트가 없습니다.",
+    el: "Δεν έχουν προσαρμοστεί ιστότοποι ακόμα.",
+    pl: "Nie dostosowano jeszcze żadnej witryny.",
+    ru: "Настроенных сайтов пока нет.",
   },
   "options.siteIncludeSubdomains": {
     en: "+ subdomains",
@@ -2450,6 +3037,9 @@ export const translations: Translations = {
     "zh-TW": "+ 子網域",
     ja: "＋サブドメイン",
     ko: "+ 하위 도메인",
+    el: "+ υποτομείς",
+    pl: "+ subdomeny",
+    ru: "+ поддомены",
   },
   "options.editCss": {
     en: "Edit CSS",
@@ -2463,6 +3053,9 @@ export const translations: Translations = {
     "zh-TW": "編輯 CSS",
     ja: "CSS を編集",
     ko: "CSS 편집",
+    el: "Επεξεργασία CSS",
+    pl: "Edytuj CSS",
+    ru: "Редактировать CSS",
   },
   "options.deleteSite": {
     en: "Delete",
@@ -2476,6 +3069,9 @@ export const translations: Translations = {
     "zh-TW": "刪除",
     ja: "削除",
     ko: "삭제",
+    el: "Διαγραφή",
+    pl: "Usuń",
+    ru: "Удалить",
   },
   "options.clearAllSites": {
     en: "Clear all sites",
@@ -2489,6 +3085,9 @@ export const translations: Translations = {
     "zh-TW": "清除所有網站設定",
     ja: "すべてのサイト設定を削除",
     ko: "모든 사이트 설정 지우기",
+    el: "Εκκαθάριση όλων των ιστότοπων",
+    pl: "Usuń wszystkie witryny",
+    ru: "Очистить все сайты",
   },
   "options.clearAllConfirm": {
     en: "Remove every customized site? This can't be undone.",
@@ -2502,6 +3101,9 @@ export const translations: Translations = {
     "zh-TW": "要移除所有自訂網站的設定嗎？這個動作無法復原。",
     ja: "カスタマイズしたすべてのサイト設定を削除しますか？この操作は元に戻せません。",
     ko: "맞춤 설정한 모든 사이트 설정을 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+    el: "Αφαίρεση κάθε προσαρμοσμένου ιστότοπου; Αυτή η ενέργεια δεν αναιρείται.",
+    pl: "Usunąć wszystkie dostosowane witryny? Tej operacji nie można cofnąć.",
+    ru: "Удалить все настроенные сайты? Это действие нельзя отменить.",
   },
   "options.cssEditorSavedFor": {
     en: "Saved for {host}.",
@@ -2515,6 +3117,9 @@ export const translations: Translations = {
     "zh-TW": "已為 {host} 儲存。",
     ja: "{host} の設定を保存しました。",
     ko: "{host}의 설정을 저장했습니다.",
+    el: "Αποθηκεύτηκε για {host}.",
+    pl: "Zapisano dla {host}.",
+    ru: "Сохранено для {host}.",
   },
   "options.popOutCss": {
     en: "Open in a full-size editor",
@@ -2528,6 +3133,9 @@ export const translations: Translations = {
     "zh-TW": "在完整編輯器中開啟",
     ja: "フルサイズのエディターで開く",
     ko: "전체 크기 편집기에서 열기",
+    el: "Άνοιγμα σε επεξεργαστή πλήρους μεγέθους",
+    pl: "Otwórz w pełnym edytorze",
+    ru: "Открыть в полноразмерном редакторе",
   },
   "options.statusOn": {
     en: "On",
@@ -2541,6 +3149,9 @@ export const translations: Translations = {
     "zh-TW": "開啟",
     ja: "オン",
     ko: "켜짐",
+    el: "Ενεργό",
+    pl: "Wł.",
+    ru: "Вкл.",
   },
   "options.statusOff": {
     en: "Off",
@@ -2554,6 +3165,9 @@ export const translations: Translations = {
     "zh-TW": "關閉",
     ja: "オフ",
     ko: "꺼짐",
+    el: "Ανενεργό",
+    pl: "Wył.",
+    ru: "Выкл.",
   },
   "options.globalCssTitle": {
     en: "Global CSS",
@@ -2567,6 +3181,9 @@ export const translations: Translations = {
     "zh-TW": "全域 CSS",
     ja: "共通 CSS",
     ko: "전역 CSS",
+    el: "Καθολικό CSS",
+    pl: "Globalny CSS",
+    ru: "Глобальный CSS",
   },
   "options.globalCssHelp": {
     en: "Applies to every site before site CSS. Normal cascade and selector specificity decide which rule applies.",
@@ -2582,6 +3199,9 @@ export const translations: Translations = {
       "套用至所有網站，並先於網站專用 CSS 載入。實際套用的規則取決於 CSS 串接與選取器的優先順序。",
     ja: "すべてのサイトに適用され、サイト別 CSS より先に読み込まれます。適用するルールは CSS のカスケードとセレクターの詳細度で決まります。",
     ko: "모든 사이트에 적용되며 사이트별 CSS보다 먼저 로드됩니다. CSS 캐스케이드와 선택자 우선순위에 따라 적용할 규칙이 결정됩니다.",
+    el: "Εφαρμόζεται σε κάθε ιστότοπο πριν από το CSS ιστότοπου. Η κανονική διαδοχή και η ειδικότητα των επιλογέων καθορίζουν ποιος κανόνας εφαρμόζεται.",
+    pl: "Działa na każdej witrynie przed CSS witryny. O tym, która reguła zadziała, decyduje normalna kaskada i specyficzność selektorów.",
+    ru: "Применяется на каждом сайте раньше CSS сайта. Какое правило сработает, определяют обычный каскад и специфичность селекторов.",
   },
   "options.editGlobalCss": {
     en: "Edit global CSS",
@@ -2595,6 +3215,9 @@ export const translations: Translations = {
     "zh-TW": "編輯全域 CSS",
     ja: "共通 CSS を編集",
     ko: "전역 CSS 편집",
+    el: "Επεξεργασία καθολικού CSS",
+    pl: "Edytuj globalny CSS",
+    ru: "Редактировать глобальный CSS",
   },
   "options.globalCssSaved": {
     en: "Global CSS saved.",
@@ -2608,6 +3231,9 @@ export const translations: Translations = {
     "zh-TW": "全域 CSS 已儲存。",
     ja: "共通 CSS を保存しました。",
     ko: "전역 CSS를 저장했습니다.",
+    el: "Το καθολικό CSS αποθηκεύτηκε.",
+    pl: "Zapisano globalny CSS.",
+    ru: "Глобальный CSS сохранён.",
   },
   "options.navSites": {
     en: "Sites",
@@ -2621,6 +3247,9 @@ export const translations: Translations = {
     "zh-TW": "網站",
     ja: "サイト",
     ko: "사이트",
+    el: "Ιστότοποι",
+    pl: "Witryny",
+    ru: "Сайты",
   },
   "options.navGlobalCss": {
     en: "Global CSS",
@@ -2634,6 +3263,9 @@ export const translations: Translations = {
     "zh-TW": "全域 CSS",
     ja: "共通 CSS",
     ko: "전역 CSS",
+    el: "Καθολικό CSS",
+    pl: "Globalny CSS",
+    ru: "Глобальный CSS",
   },
   "options.navLibrary": {
     en: "Font library",
@@ -2647,6 +3279,9 @@ export const translations: Translations = {
     "zh-TW": "字型庫",
     ja: "フォントライブラリ",
     ko: "글꼴 라이브러리",
+    el: "Βιβλιοθήκη γραμματοσειρών",
+    pl: "Biblioteka czcionek",
+    ru: "Библиотека шрифтов",
   },
   "options.navigation": {
     en: "Settings navigation",
@@ -2660,6 +3295,9 @@ export const translations: Translations = {
     "zh-TW": "設定導覽",
     ja: "設定のナビゲーション",
     ko: "설정 탐색",
+    el: "Πλοήγηση ρυθμίσεων",
+    pl: "Nawigacja ustawień",
+    ru: "Навигация по настройкам",
   },
   "options.offlineByDesign": {
     en: "Offline by design",
@@ -2673,6 +3311,9 @@ export const translations: Translations = {
     "zh-TW": "可離線使用",
     ja: "オフラインで使えます",
     ko: "오프라인에서 사용 가능",
+    el: "Σχεδιασμένο για λειτουργία εκτός σύνδεσης",
+    pl: "Działa w pełni offline",
+    ru: "Работает офлайн",
   },
   "options.yourSites": {
     en: "Your sites",
@@ -2686,6 +3327,9 @@ export const translations: Translations = {
     "zh-TW": "你的網站",
     ja: "サイトの管理",
     ko: "내 사이트",
+    el: "Οι ιστότοποί σας",
+    pl: "Twoje witryny",
+    ru: "Ваши сайты",
   },
   "options.yourSitesHelp": {
     en: "Choose where StyleShift fonts and site CSS are enabled.",
@@ -2699,6 +3343,9 @@ export const translations: Translations = {
     "zh-TW": "選擇要在哪些網站啟用 StyleShift 字型與網站專用 CSS。",
     ja: "StyleShift のフォントとサイト別 CSS を有効にするサイトを選びます。",
     ko: "StyleShift 글꼴과 사이트별 CSS를 활성화할 사이트를 선택하세요.",
+    el: "Επιλέξτε πού είναι ενεργές οι γραμματοσειρές StyleShift και το CSS ιστότοπου.",
+    pl: "Wybierz, gdzie włączone są czcionki StyleShift i CSS witryny.",
+    ru: "Выберите, на каких сайтах включены шрифты StyleShift и CSS сайта.",
   },
   "options.addSitePlaceholder": {
     en: "example.com",
@@ -2712,6 +3359,9 @@ export const translations: Translations = {
     "zh-TW": "example.com",
     ja: "example.com",
     ko: "example.com",
+    el: "example.com",
+    pl: "example.com",
+    ru: "example.com",
   },
   "options.addSite": {
     en: "Add site",
@@ -2725,6 +3375,9 @@ export const translations: Translations = {
     "zh-TW": "新增網站",
     ja: "サイトを追加",
     ko: "사이트 추가",
+    el: "Προσθήκη ιστότοπου",
+    pl: "Dodaj witrynę",
+    ru: "Добавить сайт",
   },
   "options.sharedPairing": {
     en: "Your ordered font pairing is shared across every enabled site.",
@@ -2739,6 +3392,9 @@ export const translations: Translations = {
     "zh-TW": "所有已啟用的網站都會依照你選擇的順序使用相同的字型組合。",
     ja: "有効なサイトには、選んだ順序で同じフォントの組み合わせが使われます。",
     ko: "활성화한 모든 사이트에 같은 글꼴 조합이 지정한 순서대로 적용됩니다.",
+    el: "Ο ταξινομημένος συνδυασμός γραμματοσειρών σας μοιράζεται σε κάθε ενεργό ιστότοπο.",
+    pl: "Twój uporządkowany zestaw czcionek jest współdzielony na każdej włączonej witrynie.",
+    ru: "Ваш список шрифтов по приоритету используется на каждом включённом сайте.",
   },
   "options.searchSites": {
     en: "Search sites",
@@ -2752,6 +3408,9 @@ export const translations: Translations = {
     "zh-TW": "搜尋網站",
     ja: "サイトを検索",
     ko: "사이트 검색",
+    el: "Αναζήτηση ιστότοπων",
+    pl: "Szukaj witryn",
+    ru: "Поиск сайтов",
   },
   "options.website": {
     en: "Website",
@@ -2765,6 +3424,9 @@ export const translations: Translations = {
     "zh-TW": "網站",
     ja: "ウェブサイト",
     ko: "웹사이트",
+    el: "Ιστότοπος",
+    pl: "Witryna",
+    ru: "Сайт",
   },
   "options.subdomains": {
     en: "Subdomains",
@@ -2778,6 +3440,9 @@ export const translations: Translations = {
     "zh-TW": "子網域",
     ja: "サブドメイン",
     ko: "하위 도메인",
+    el: "Υποτομείς",
+    pl: "Subdomeny",
+    ru: "Поддомены",
   },
   "options.actions": {
     en: "Actions",
@@ -2791,6 +3456,9 @@ export const translations: Translations = {
     "zh-TW": "操作",
     ja: "操作",
     ko: "작업",
+    el: "Ενέργειες",
+    pl: "Działania",
+    ru: "Действия",
   },
   "options.noSiteMatches": {
     en: "No sites match this search.",
@@ -2804,6 +3472,9 @@ export const translations: Translations = {
     "zh-TW": "找不到符合搜尋條件的網站。",
     ja: "検索に一致するサイトはありません。",
     ko: "검색에 일치하는 사이트가 없습니다.",
+    el: "Κανένας ιστότοπος δεν ταιριάζει με αυτή την αναζήτηση.",
+    pl: "Żadna witryna nie pasuje do wyszukiwania.",
+    ru: "По этому запросу сайты не найдены.",
   },
   "options.cssBytes": {
     en: "Site CSS · {size}",
@@ -2817,6 +3488,9 @@ export const translations: Translations = {
     "zh-TW": "網站 CSS · {size}",
     ja: "サイト別 CSS · {size}",
     ko: "사이트 CSS · {size}",
+    el: "CSS ιστότοπου · {size}",
+    pl: "CSS witryny · {size}",
+    ru: "CSS сайта · {size}",
   },
   "options.ownSettings": {
     en: "Own settings",
@@ -2830,6 +3504,9 @@ export const translations: Translations = {
     "zh-TW": "個別設定",
     ja: "個別設定",
     ko: "개별 설정",
+    el: "Δικές του ρυθμίσεις",
+    pl: "Własne ustawienia",
+    ru: "Свои настройки",
   },
   "options.editSite": {
     en: "Edit {host}",
@@ -2843,6 +3520,9 @@ export const translations: Translations = {
     "zh-TW": "編輯 {host}",
     ja: "{host} を編集",
     ko: "{host} 편집",
+    el: "Επεξεργασία {host}",
+    pl: "Edytuj {host}",
+    ru: "Редактировать {host}",
   },
   "options.siteEditor": {
     en: "Site CSS editor",
@@ -2856,6 +3536,9 @@ export const translations: Translations = {
     "zh-TW": "網站專用 CSS 編輯器",
     ja: "サイト別 CSS エディター",
     ko: "사이트 CSS 편집기",
+    el: "Επεξεργαστής CSS ιστότοπου",
+    pl: "Edytor CSS witryny",
+    ru: "Редактор CSS сайта",
   },
   "options.resetToInherited": {
     en: "Remove own settings",
@@ -2869,6 +3552,9 @@ export const translations: Translations = {
     "zh-TW": "移除個別設定",
     ja: "個別設定を削除",
     ko: "개별 설정 제거",
+    el: "Αφαίρεση δικών του ρυθμίσεων",
+    pl: "Usuń własne ustawienia",
+    ru: "Удалить собственные настройки",
   },
   "options.quickEnable": {
     en: "Quick enable",
@@ -2882,6 +3568,9 @@ export const translations: Translations = {
     "zh-TW": "快速啟用",
     ja: "すぐに有効化",
     ko: "빠른 활성화",
+    el: "Γρήγορη ενεργοποίηση",
+    pl: "Szybkie włączanie",
+    ru: "Быстрое включение",
   },
   "options.quickEnableHelp": {
     en: "Enable the shared font pairing on any of these 27 popular sites.",
@@ -2896,6 +3585,9 @@ export const translations: Translations = {
     "zh-TW": "從這 27 個熱門網站中選擇要啟用共用字型組合的網站。",
     ja: "人気の 27 サイトから選んで、共通のフォント設定を有効にできます。",
     ko: "인기 사이트 27곳 중 원하는 곳에 공통 글꼴 조합을 적용하세요.",
+    el: "Ενεργοποιήστε τον κοινό συνδυασμό γραμματοσειρών σε οποιονδήποτε από αυτούς τους 27 δημοφιλείς ιστότοπους.",
+    pl: "Włącz wspólny zestaw czcionek na dowolnej z tych 27 popularnych witryn.",
+    ru: "Включите общее сочетание шрифтов на любом из этих 27 популярных сайтов.",
   },
   "options.siteUpdated": {
     en: "Updated {host}.",
@@ -2909,6 +3601,9 @@ export const translations: Translations = {
     "zh-TW": "已更新 {host}。",
     ja: "{host} の設定を更新しました。",
     ko: "{host}의 설정을 업데이트했습니다.",
+    el: "Το {host} ενημερώθηκε.",
+    pl: "Zaktualizowano {host}.",
+    ru: "Настройки для {host} обновлены.",
   },
   "options.siteUpdateError": {
     en: "Couldn't update {host}. Try again.",
@@ -2922,6 +3617,9 @@ export const translations: Translations = {
     "zh-TW": "無法更新 {host}，請重試。",
     ja: "{host} を更新できませんでした。もう一度お試しください。",
     ko: "{host}을(를) 업데이트할 수 없습니다. 다시 시도하세요.",
+    el: "Δεν ήταν δυνατή η ενημέρωση του {host}. Δοκιμάστε ξανά.",
+    pl: "Nie udało się zaktualizować {host}. Spróbuj ponownie.",
+    ru: "Не удалось обновить {host}. Попробуйте снова.",
   },
   "options.invalidSite": {
     en: "Enter a valid website hostname.",
@@ -2935,6 +3633,9 @@ export const translations: Translations = {
     "zh-TW": "請輸入有效的主機名稱。",
     ja: "有効なホスト名を入力してください。",
     ko: "유효한 호스트 이름을 입력하세요.",
+    el: "Εισαγάγετε ένα έγκυρο όνομα κεντρικού υπολογιστή ιστότοπου.",
+    pl: "Wpisz prawidłową nazwę hosta witryny.",
+    ru: "Введите корректное доменное имя сайта.",
   },
   "options.siteAdded": {
     en: "Added {host} with fonts enabled.",
@@ -2948,6 +3649,9 @@ export const translations: Translations = {
     "zh-TW": "已新增 {host} 並啟用字型。",
     ja: "{host} を追加し、フォントを有効にしました。",
     ko: "{host}을(를) 추가하고 글꼴을 활성화했습니다.",
+    el: "Προστέθηκε το {host} με ενεργοποιημένες γραμματοσειρές.",
+    pl: "Dodano {host} z włączonymi czcionkami.",
+    ru: "Сайт {host} добавлен, шрифты включены.",
   },
   "options.deleteSiteConfirm": {
     en: "Remove the settings saved for {host}? It will inherit again where applicable.",
@@ -2963,6 +3667,9 @@ export const translations: Translations = {
       "要移除為 {host} 儲存的設定嗎？如果有上層網域設定，網站會重新沿用。",
     ja: "{host} の個別設定を削除しますか？継承できる設定がある場合は、その設定に戻ります。",
     ko: "{host}에 저장한 설정을 제거할까요? 상속할 설정이 있으면 다시 적용됩니다.",
+    el: "Αφαίρεση των αποθηκευμένων ρυθμίσεων για το {host}; Θα κληρονομεί ξανά όπου ισχύει.",
+    pl: "Usunąć zapisane ustawienia dla {host}? Witryna znów zacznie dziedziczyć ustawienia, jeśli ma to zastosowanie.",
+    ru: "Удалить сохранённые настройки для {host}? Если применимо, снова начнётся наследование.",
   },
   "options.siteRemoved": {
     en: "Removed settings for {host}.",
@@ -2976,6 +3683,9 @@ export const translations: Translations = {
     "zh-TW": "已移除 {host} 的設定。",
     ja: "{host} の設定を削除しました。",
     ko: "{host}의 설정을 제거했습니다.",
+    el: "Αφαιρέθηκαν οι ρυθμίσεις για το {host}.",
+    pl: "Usunięto ustawienia dla {host}.",
+    ru: "Настройки для {host} удалены.",
   },
   "options.preferencesHelp": {
     en: "Control global behavior, appearance, shortcuts, and backups.",
@@ -2990,6 +3700,9 @@ export const translations: Translations = {
     "zh-TW": "管理整體行為、外觀、快速鍵及備份。",
     ja: "全体の動作、外観、ショートカット、バックアップを管理します。",
     ko: "전반적인 동작, 모양, 단축키, 백업을 관리하세요.",
+    el: "Ελέγξτε τη γενική συμπεριφορά, την εμφάνιση, τις συντομεύσεις και τα αντίγραφα ασφαλείας.",
+    pl: "Zarządzaj globalnym działaniem, wyglądem, skrótami i kopiami zapasowymi.",
+    ru: "Управляйте общим поведением, оформлением, горячими клавишами и резервными копиями.",
   },
   "options.behaviorTitle": {
     en: "Behavior",
@@ -3003,6 +3716,9 @@ export const translations: Translations = {
     "zh-TW": "行為",
     ja: "動作",
     ko: "동작",
+    el: "Συμπεριφορά",
+    pl: "Działanie",
+    ru: "Поведение",
   },
   "options.globalEnableHelp": {
     en: "Turn StyleShift fonts and CSS on or off across websites.",
@@ -3017,6 +3733,9 @@ export const translations: Translations = {
     "zh-TW": "在所有網站上開啟或關閉 StyleShift 字型和 CSS。",
     ja: "StyleShift のフォントと CSS をすべてのサイトで切り替えます。",
     ko: "모든 사이트에서 StyleShift 글꼴과 CSS를 켜거나 끕니다.",
+    el: "Ενεργοποιήστε ή απενεργοποιήστε τις γραμματοσειρές και το CSS του StyleShift σε όλους τους ιστότοπους.",
+    pl: "Włącz lub wyłącz czcionki i CSS StyleShift na wszystkich witrynach.",
+    ru: "Включите или отключите шрифты и CSS StyleShift на всех сайтах.",
   },
   "options.newSites": {
     en: "Enable fonts on new sites",
@@ -3030,6 +3749,9 @@ export const translations: Translations = {
     "zh-TW": "在新網站啟用字型",
     ja: "新しいサイトでフォントを有効にする",
     ko: "새 사이트에서 글꼴 활성화",
+    el: "Ενεργοποίηση γραμματοσειρών σε νέους ιστότοπους",
+    pl: "Włącz czcionki na nowych witrynach",
+    ru: "Включать шрифты на новых сайтах",
   },
   "options.newSitesHelp": {
     en: "Use the shared font pairing on sites without their own saved setting.",
@@ -3044,6 +3766,9 @@ export const translations: Translations = {
     "zh-TW": "在沒有獨立儲存設定的網站上使用共用字型組合。",
     ja: "個別設定のないサイトで共通のフォントの組み合わせを使います。",
     ko: "개별 설정이 없는 사이트에 공통 글꼴 조합을 사용합니다.",
+    el: "Χρησιμοποιήστε τον κοινό συνδυασμό γραμματοσειρών σε ιστότοπους χωρίς δική τους αποθηκευμένη ρύθμιση.",
+    pl: "Używaj wspólnego zestawu czcionek na witrynach bez własnych zapisanych ustawień.",
+    ru: "Использовать общее сочетание шрифтов на сайтах без собственных сохранённых настроек.",
   },
   "options.appearanceTitle": {
     en: "Appearance and language",
@@ -3057,6 +3782,9 @@ export const translations: Translations = {
     "zh-TW": "外觀與語言",
     ja: "外観と言語",
     ko: "모양 및 언어",
+    el: "Εμφάνιση και γλώσσα",
+    pl: "Wygląd i język",
+    ru: "Внешний вид и язык",
   },
   "options.readabilityTitle": {
     en: "Readability",
@@ -3070,6 +3798,9 @@ export const translations: Translations = {
     "zh-TW": "可讀性",
     ja: "読みやすさ",
     ko: "가독성",
+    el: "Αναγνωσιμότητα",
+    pl: "Czytelność",
+    ru: "Читаемость",
   },
   "options.keyboardShortcut": {
     en: "Keyboard shortcut",
@@ -3083,6 +3814,9 @@ export const translations: Translations = {
     "zh-TW": "鍵盤快速鍵",
     ja: "キーボードショートカット",
     ko: "키보드 단축키",
+    el: "Συντόμευση πληκτρολογίου",
+    pl: "Skrót klawiszowy",
+    ru: "Сочетание клавиш",
   },
   "options.toggleSiteFonts": {
     en: "Toggle site fonts",
@@ -3096,6 +3830,9 @@ export const translations: Translations = {
     "zh-TW": "切換網站字型",
     ja: "サイトのフォントを切り替える",
     ko: "사이트 글꼴 전환",
+    el: "Εναλλαγή γραμματοσειρών ιστότοπου",
+    pl: "Przełącz czcionki witryny",
+    ru: "Переключить шрифты сайта",
   },
   "options.shortcutHelp": {
     en: "Turns fonts on or off for the active website without opening StyleShift.",
@@ -3110,6 +3847,9 @@ export const translations: Translations = {
     "zh-TW": "切換目前網站的字型設定，無須開啟 StyleShift。",
     ja: "StyleShift を開かずに、現在のサイトのフォントを切り替えます。",
     ko: "StyleShift를 열지 않고 현재 사이트의 글꼴을 켜거나 끕니다.",
+    el: "Ενεργοποιεί ή απενεργοποιεί τις γραμματοσειρές για τον ενεργό ιστότοπο χωρίς να ανοίξετε το StyleShift.",
+    pl: "Włącza lub wyłącza czcionki na aktywnej witrynie bez otwierania StyleShift.",
+    ru: "Включает или отключает шрифты на текущем сайте, не открывая StyleShift.",
   },
   "options.localBackup": {
     en: "Backup files are created and read locally on your device.",
@@ -3123,6 +3863,9 @@ export const translations: Translations = {
     "zh-TW": "備份檔會在你的裝置上建立和讀取。",
     ja: "バックアップファイルは端末上で作成・読み込みされます。",
     ko: "백업 파일은 기기에서 생성하고 읽습니다.",
+    el: "Τα αρχεία αντιγράφων ασφαλείας δημιουργούνται και διαβάζονται τοπικά στη συσκευή σας.",
+    pl: "Pliki kopii zapasowej są tworzone i odczytywane lokalnie na Twoim urządzeniu.",
+    ru: "Файлы резервных копий создаются и читаются локально на вашем устройстве.",
   },
   "options.aboutSubtitle": {
     en: "Two fonts. One beautiful page.",
@@ -3136,6 +3879,9 @@ export const translations: Translations = {
     "zh-TW": "兩款字型，打造合你心意的網頁。",
     ja: "2 つのフォントで、自分好みのページに。",
     ko: "두 가지 글꼴로 나만의 페이지를 꾸미세요.",
+    el: "Δύο γραμματοσειρές. Μία σελίδα στα μέτρα σας.",
+    pl: "Dwie czcionki. Jedna dopracowana strona.",
+    ru: "Два шрифта. Одна красивая страница.",
   },
   "options.privacyTitle": {
     en: "Private by default",
@@ -3149,6 +3895,9 @@ export const translations: Translations = {
     "zh-TW": "預設保護隱私",
     ja: "プライバシーを大切に",
     ko: "기본으로 보호되는 개인정보",
+    el: "Ιδιωτικό από προεπιλογή",
+    pl: "Prywatność domyślnie",
+    ru: "Приватность по умолчанию",
   },
   "options.privacyHelp": {
     en: "Settings, CSS, and uploaded fonts stay in local extension storage. StyleShift has no analytics.",
@@ -3164,6 +3913,9 @@ export const translations: Translations = {
       "設定、CSS 和上傳的字型都儲存在裝置上。StyleShift 不收集使用分析資料。",
     ja: "設定、CSS、アップロード済みフォントは端末内に保存されます。StyleShift は利用状況を収集しません。",
     ko: "설정, CSS, 업로드한 글꼴은 기기에 저장됩니다. StyleShift는 사용 분석 데이터를 수집하지 않습니다.",
+    el: "Οι ρυθμίσεις, το CSS και οι μεταφορτωμένες γραμματοσειρές παραμένουν στον τοπικό χώρο αποθήκευσης της επέκτασης. Το StyleShift δεν διαθέτει αναλυτικά στοιχεία.",
+    pl: "Ustawienia, CSS i przesłane czcionki pozostają w lokalnej pamięci rozszerzenia. StyleShift nie zbiera żadnych danych analitycznych.",
+    ru: "Настройки, CSS и загруженные шрифты хранятся в локальном хранилище расширения. В StyleShift нет аналитики.",
   },
   "options.localAssetsTitle": {
     en: "Local assets only",
@@ -3177,6 +3929,9 @@ export const translations: Translations = {
     "zh-TW": "僅使用本地資源",
     ja: "端末内のリソースを使用",
     ko: "로컬 리소스 사용",
+    el: "Μόνο τοπικοί πόροι",
+    pl: "Wyłącznie lokalne zasoby",
+    ru: "Только локальные ресурсы",
   },
   "options.localAssetsHelp": {
     en: "Bundled fonts and interface assets ship with the extension, so styling works offline.",
@@ -3191,6 +3946,9 @@ export const translations: Translations = {
     "zh-TW": "內建字型和介面資源都隨擴充功能提供，離線時也可套用樣式。",
     ja: "同梱フォントと画面の表示に必要なリソースは拡張機能に含まれています。スタイルの変更はオフラインでも使えます。",
     ko: "기본 제공 글꼴과 인터페이스 리소스가 확장 프로그램에 포함되어 있어 오프라인에서도 스타일을 적용할 수 있습니다.",
+    el: "Οι ενσωματωμένες γραμματοσειρές και οι πόροι διεπαφής περιλαμβάνονται στην επέκταση, ώστε η μορφοποίηση να λειτουργεί και εκτός σύνδεσης.",
+    pl: "Wbudowane czcionki i zasoby interfejsu są częścią rozszerzenia, więc stylowanie działa również offline.",
+    ru: "Встроенные шрифты и ресурсы интерфейса поставляются с расширением, поэтому оформление работает офлайн.",
   },
   "fonts.codeFont": {
     en: "Code font",
@@ -3204,6 +3962,9 @@ export const translations: Translations = {
     "zh-TW": "程式碼字型",
     ja: "コード用フォント",
     ko: "코드 글꼴",
+    el: "Γραμματοσειρά κώδικα",
+    pl: "Czcionka kodu",
+    ru: "Шрифт кода",
   },
   "fonts.bodyFont": {
     en: "Body font",
@@ -3217,6 +3978,9 @@ export const translations: Translations = {
     "zh-TW": "正文字型",
     ja: "本文用フォント",
     ko: "본문 글꼴",
+    el: "Γραμματοσειρά κειμένου",
+    pl: "Czcionka tekstu",
+    ru: "Шрифт текста",
   },
   "backup.invalidEntry": {
     en: "{label} has an invalid value.",
@@ -3230,6 +3994,9 @@ export const translations: Translations = {
     "zh-TW": "「{label}」的值無效。",
     ja: "「{label}」の値が無効です。",
     ko: "‘{label}’ 값이 유효하지 않습니다.",
+    el: "Το πεδίο «{label}» έχει μη έγκυρη τιμή.",
+    pl: "Wpis „{label}” ma nieprawidłową wartość.",
+    ru: "Поле «{label}» содержит недопустимое значение.",
   },
   "backup.invalidFontStack": {
     en: "Global font stack was invalid and was dropped.",
@@ -3243,6 +4010,9 @@ export const translations: Translations = {
     "zh-TW": "全域字型組合無效，已略過。",
     ja: "共通のフォント設定が無効なため、スキップしました。",
     ko: "전역 글꼴 조합이 유효하지 않아 건너뛰었습니다.",
+    el: "Η καθολική στοίβα γραμματοσειρών δεν ήταν έγκυρη και παραλείφθηκε.",
+    pl: "Globalny zestaw czcionek był nieprawidłowy i został pominięty.",
+    ru: "Глобальный набор шрифтов оказался некорректным и был пропущен.",
   },
   "backup.invalidMonoFontStack": {
     en: "Global mono font stack was invalid and was dropped.",
@@ -3257,6 +4027,9 @@ export const translations: Translations = {
     "zh-TW": "全域等寬字型組合無效，已略過。",
     ja: "共通の等幅フォント設定が無効なため、スキップしました。",
     ko: "전역 고정폭 글꼴 조합이 유효하지 않아 건너뛰었습니다.",
+    el: "Η καθολική στοίβα γραμματοσειρών κώδικα δεν ήταν έγκυρη και παραλείφθηκε.",
+    pl: "Globalny zestaw czcionek o stałej szerokości był nieprawidłowy i został pominięty.",
+    ru: "Глобальный набор моноширинных шрифтов оказался некорректным и был пропущен.",
   },
   "backup.invalidLocale": {
     en: "Saved language was invalid and was dropped.",
@@ -3270,6 +4043,9 @@ export const translations: Translations = {
     "zh-TW": "儲存的語言無效，已略過。",
     ja: "保存されていた言語が無効なため、スキップしました。",
     ko: "저장된 언어가 유효하지 않아 건너뛰었습니다.",
+    el: "Η αποθηκευμένη γλώσσα δεν ήταν έγκυρη και παραλείφθηκε.",
+    pl: "Zapisany język był nieprawidłowy i został pominięty.",
+    ru: "Сохранённый язык оказался некорректным и был пропущен.",
   },
   "backup.invalidTheme": {
     en: "Saved theme was invalid and was dropped.",
@@ -3283,6 +4059,9 @@ export const translations: Translations = {
     "zh-TW": "儲存的主題無效，已略過。",
     ja: "保存されていたテーマが無効なため、スキップしました。",
     ko: "저장된 테마가 유효하지 않아 건너뛰었습니다.",
+    el: "Το αποθηκευμένο θέμα δεν ήταν έγκυρο και παραλείφθηκε.",
+    pl: "Zapisany motyw był nieprawidłowy i został pominięty.",
+    ru: "Сохранённая тема оказалась некорректной и была пропущена.",
   },
   "backup.invalidGlobalCss": {
     en: "Global CSS was invalid and was dropped.",
@@ -3296,6 +4075,9 @@ export const translations: Translations = {
     "zh-TW": "全域 CSS 無效，已略過。",
     ja: "共通 CSS が無効なため、スキップしました。",
     ko: "전역 CSS가 유효하지 않아 건너뛰었습니다.",
+    el: "Το καθολικό CSS δεν ήταν έγκυρο και παραλείφθηκε.",
+    pl: "Globalny CSS był nieprawidłowy i został pominięty.",
+    ru: "Глобальный CSS оказался некорректным и был пропущен.",
   },
   "backup.invalidSiteKey": {
     en: "Site “{label}” was dropped because its hostname is invalid.",
@@ -3309,6 +4091,9 @@ export const translations: Translations = {
     "zh-TW": "網站「{label}」的主機名稱無效，已略過。",
     ja: "ホスト名が無効なため、サイト「{label}」をスキップしました。",
     ko: "호스트 이름이 유효하지 않아 사이트 ‘{label}’을(를) 건너뛰었습니다.",
+    el: "Ο ιστότοπος «{label}» παραλείφθηκε επειδή το όνομα κεντρικού υπολογιστή δεν είναι έγκυρο.",
+    pl: "Witryna „{label}” została pominięta, ponieważ jej nazwa hosta jest nieprawidłowa.",
+    ru: "Сайт «{label}» пропущен, так как его доменное имя некорректно.",
   },
   "backup.siteOverLimit": {
     en: "Site “{label}” exceeded the {limit}-site limit.",
@@ -3322,6 +4107,9 @@ export const translations: Translations = {
     "zh-TW": "網站「{label}」超過 {limit} 個網站的上限。",
     ja: "サイト「{label}」は上限の {limit} サイトを超えています。",
     ko: "사이트 ‘{label}’이(가) 사이트 수 제한({limit}개)을 초과했습니다.",
+    el: "Ο ιστότοπος «{label}» υπερέβη το όριο των {limit} ιστότοπων.",
+    pl: "Witryna „{label}” przekroczyła limit {limit} witryn.",
+    ru: "Сайт «{label}» превысил лимит в {limit} сайтов.",
   },
   "backup.duplicateSite": {
     en: "Site “{label}” duplicates “{kept}”. The latter entry takes precedence.",
@@ -3336,6 +4124,9 @@ export const translations: Translations = {
     "zh-TW": "網站「{label}」與「{kept}」重複，將使用後者。",
     ja: "サイト「{label}」は「{kept}」と重複しています。後者の項目が優先されます。",
     ko: "사이트 ‘{label}’은(는) ‘{kept}’과(와) 중복됩니다. 두 번째 항목이 우선합니다.",
+    el: "Ο ιστότοπος «{label}» είναι διπλότυπο του «{kept}». Υπερισχύει η νεότερη καταχώριση.",
+    pl: "Witryna „{label}” duplikuje „{kept}”. Pierwszeństwo ma późniejszy wpis.",
+    ru: "Сайт «{label}» дублирует «{kept}». Приоритет имеет более поздняя запись.",
   },
   "backup.invalidFontMetadata": {
     en: "Font “{label}” has missing or invalid metadata.",
@@ -3349,6 +4140,9 @@ export const translations: Translations = {
     "zh-TW": "字型「{label}」的中繼資料缺失或無效。",
     ja: "フォント「{label}」のメタデータがないか無効です。",
     ko: "글꼴 ‘{label}’의 메타데이터가 없거나 유효하지 않습니다.",
+    el: "Η γραμματοσειρά «{label}» έχει ελλιπή ή μη έγκυρα μεταδεδομένα.",
+    pl: "Czcionka „{label}” ma brakujące lub nieprawidłowe metadane.",
+    ru: "У шрифта «{label}» отсутствуют или повреждены метаданные.",
   },
   "backup.invalidFontFormat": {
     en: "Font “{label}” uses an unsupported format.",
@@ -3362,6 +4156,9 @@ export const translations: Translations = {
     "zh-TW": "字型「{label}」使用不支援的格式。",
     ja: "フォント「{label}」の形式はサポートされていません。",
     ko: "글꼴 ‘{label}’이(가) 지원되지 않는 형식을 사용합니다.",
+    el: "Η γραμματοσειρά «{label}» χρησιμοποιεί μη υποστηριζόμενη μορφή.",
+    pl: "Czcionka „{label}” używa nieobsługiwanego formatu.",
+    ru: "Шрифт «{label}» использует неподдерживаемый формат.",
   },
   "backup.invalidFontData": {
     en: "Font “{label}” has missing or invalid font data.",
@@ -3375,6 +4172,9 @@ export const translations: Translations = {
     "zh-TW": "字型「{label}」的資料缺失或無效。",
     ja: "フォント「{label}」のデータがないか無効です。",
     ko: "글꼴 ‘{label}’의 데이터가 없거나 유효하지 않습니다.",
+    el: "Η γραμματοσειρά «{label}» έχει ελλιπή ή μη έγκυρα δεδομένα γραμματοσειράς.",
+    pl: "Czcionka „{label}” ma brakujące lub nieprawidłowe dane czcionki.",
+    ru: "У шрифта «{label}» отсутствуют или повреждены данные шрифта.",
   },
   "options.importPreviewChanged": {
     en: "Saved data changed. Review the updated preview before importing.",
@@ -3389,6 +4189,9 @@ export const translations: Translations = {
     "zh-TW": "已儲存的資料發生變更。請在匯入前查看更新後的預覽。",
     ja: "保存済みのデータが変更されました。インポート前に最新のプレビューを確認してください。",
     ko: "저장된 데이터가 변경되었습니다. 가져오기 전에 업데이트된 미리 보기를 확인하세요.",
+    el: "Τα αποθηκευμένα δεδομένα άλλαξαν. Ελέγξτε την ενημερωμένη προεπισκόπηση πριν από την εισαγωγή.",
+    pl: "Zapisane dane uległy zmianie. Przed importem sprawdź zaktualizowany podgląd.",
+    ru: "Сохранённые данные изменились. Проверьте обновлённый предпросмотр перед импортом.",
   },
   "backup.droppedSites": {
     en: "{count} site record(s) had an invalid key or exceeded the {limit}-site limit and were dropped.",
@@ -3404,6 +4207,9 @@ export const translations: Translations = {
       "有 {count} 筆網站記錄的識別碼無效或超過 {limit} 個網站的上限，已略過。",
     ja: "サイトの識別子が無効か、上限の {limit} サイトを超えたため、{count} 件をスキップしました。",
     ko: "식별자가 유효하지 않거나 사이트 수 제한({limit}개)을 초과하여 사이트 기록 {count}개를 건너뛰었습니다.",
+    el: "Παραλείφθηκαν εγγραφές ιστότοπων ({count}) λόγω μη έγκυρου κλειδιού ή υπέρβασης του ορίου των {limit} ιστότοπων.",
+    pl: "Pominięto wpisy witryn ({count}) z powodu nieprawidłowego klucza lub przekroczenia limitu {limit} witryn.",
+    ru: "Пропущено записей сайтов ({count}) из-за некорректного ключа или превышения лимита в {limit} сайтов.",
   },
   "backup.droppedFonts": {
     en: "{count} font(s) were invalid and were dropped.",
@@ -3417,5 +4223,8 @@ export const translations: Translations = {
     "zh-TW": "有 {count} 個字型檔無效，已略過。",
     ja: "無効なフォントを {count} 件スキップしました。",
     ko: "유효하지 않은 글꼴 {count}개를 건너뛰었습니다.",
+    el: "Μη έγκυρες γραμματοσειρές που παραλείφθηκαν: {count}.",
+    pl: "Pominięto nieprawidłowe czcionki: {count}.",
+    ru: "Пропущено некорректных шрифтов: {count}.",
   },
 };

@@ -18,6 +18,9 @@ it.each([
   { browser: "zh-CN", expected: "zh", dir: "ltr" },
   { browser: "zh-TW", expected: "zh-TW", dir: "ltr" },
   { browser: "zh-Hant-HK", expected: "zh-TW", dir: "ltr" },
+  { browser: "el-GR", expected: "el", dir: "ltr" },
+  { browser: "pl-PL", expected: "pl", dir: "ltr" },
+  { browser: "ru-RU", expected: "ru", dir: "ltr" },
   { browser: "it", expected: "en", dir: "ltr" },
   { browser: undefined, expected: "en", dir: "ltr" },
 ])("uses $expected for Chrome language $browser", async (testCase) => {
